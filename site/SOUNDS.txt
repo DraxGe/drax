@@ -1,0 +1,13 @@
+Sounds of "Didgori 1121"
+
+Recordings under CC0 1.0 (public domain), taken from the npm package "game-sound-effects" 0.2.6
+(https://github.com/ChrisWu132/game-sfx), which marks every sound in it as CC0:
+- Kenney (https://kenney.nl): RPG Audio, Impact Sounds. Blows, hooves, cloth, doors, pages.
+- OpenGameArt authors: arrows of a Scythian recurve bow, metal clangs, crowd, horse, drums, wind,
+  camp fire, crickets, crow, steam whistle, applause, heartbeat, mud, thunder and slams.
+- Freesound authors through FSD50K (clips marked CC0 there): match, tyre skid, fireworks, generator, owl.
+
+They were cut, mixed and tuned for the game.
+
+Made for this game from calculation, not recorded: the war horn, the ringing of the swords, the gallop
+patterns, the enduro engine, the panduri and the voices, and the music (an own melody in 6/8 in Georgian style).

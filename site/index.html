@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>დიდგორი 1121</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="description" content="ისტორიული თამაში დიდგორის ბრძოლაზე: შეკრიბე ლაშქარი, მოატყუე მტერი და დაამარცხე ილღაზი. უფასოდ, ბრაუზერში.">
+<meta name="description" content="ისტორიული თამაში დიდგორის ბრძოლაზე: შეკრიბე ლაშქარი, მოატყუე მტერი და დაამარცხე ილღაზი. უფასოდ, ბრაუზერში. Free browser game about the Battle of Didgori, in Georgian and English.">
 <link rel="canonical" href="https://didgori.ramstart.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="დიდგორი 1121">
@@ -13,11 +13,13 @@
 <meta property="og:image" content="https://didgori.ramstart.com/og.jpg">
 <meta property="og:locale" content="ka_GE">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="ka" href="https://didgori.ramstart.com/">
+<link rel="alternate" hreflang="en" href="https://didgori.ramstart.com/?lang=en">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#0d0807">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&family=Noto+Serif+Georgian:wdth,wght@62.5,900&display=swap">
-<link rel="stylesheet" href="game.css?v=3">
+<link rel="stylesheet" href="game.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -32,6 +34,8 @@
   <button id="horn" hidden aria-label="საყვირი: მოუხმე რაზმს"><i></i><span>საყვირი</span></button>
   <div id="ov"></div>
 </div>
-<script src="game.js?v=3"></script>
+<script src="en.js?v=4"></script>
+<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.inst=e});if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script src="game.js?v=4"></script>
 </body>
 </html>

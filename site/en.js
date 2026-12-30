@@ -93,9 +93,9 @@ window.EN={
 'დევნა ერთი წყაროთი სამ დღეს გაგრძელდა, მეორით რვას. ქართველების დანაკარგი უცნობია. ძველი ქრონიკები მოწინააღმდეგის 400 000 დაღუპულს ახსენებენ, თურქული წყაროები კი ათიათასობით დაღუპულსა და 4 000 ტყვეს.':'One source says the chase took three days, another says eight. We do not know how many Georgians died. Old chronicles speak of 400 000 enemy dead. Turkish sources speak of tens of thousands dead and 4 000 prisoners.',
 'დავითმა თბილისი აიღო და დედაქალაქი ქუთაისიდან აქ გადმოიტანა.':'David took Tbilisi and moved the capital here from Kutaisi.',
 'არაბული წყაროები წერენ, რომ აღებისას ქალაქი გაძარცვეს. მოგვიანებით დავითმა მუსლიმებსა და ებრაელებს გადასახადი შეუმცირა. დაიწყო საქართველოს ოქროს ხანა.':'Arab sources write that the city was robbed when it fell. Later David made taxes lower for Muslims and Jews. The golden age of Georgia began.',
-'თამაშია!':'It is a game!','გუშაგები, საყვირი, ორთაბრძოლა ილღაზთან და, რა თქმა უნდა, ენდუროს მრბოლელი ჩვენ მოვიგონეთ.':'We made up the guards, the horn, the duel with Ilghazi and, of course, the enduro rider.',
+'თამაშია!':'It is a game!','გუშაგები, საყვირი, დოლი, ქვის სატყორცნი, ორთაბრძოლა ილღაზთან და, რა თქმა უნდა, ენდუროს მრბოლელი ჩვენ მოვიგონეთ.':'We made up the guards, the horn, the drum, the stone thrower, the duel with Ilghazi and, of course, the enduro rider.',
 'ხმლების სცენები ნამდვილი მემორიალის ფოტოებითაა გაკეთებული. მთავარი თარიღები და რიცხვები წყაროებიდანაა. გმირების სიტყვები, მზვერავი, ტალღები, ნივთები და ქულები გამოგონილია. ნახატები AI-ით შეიქმნა: დროშები, ტანსაცმელი და შენობები მხატვრულია. ფრანკის ასეთი ჩაფხუტი, მაგალითად, უფრო გვიან გაჩნდა.':'The sword scenes come from photos of the real memorial. The main dates and numbers come from sources. The words of the heroes, the scout, the waves, the items and the points are invented. The pictures were made with AI: flags, clothes and buildings are artistic. The helmet of the Frank, for example, appeared later in history.',
-'თამაშის ვერსია: 5.0':'Game version: 5.0','წყაროები:':'Sources:','წინა':'Back','დახურვა':'Close','შემდეგი':'Next','მეტი':'More',
+'თამაშის ვერსია: 5.1':'Game version: 5.1','წყაროები:':'Sources:','წინა':'Back','დახურვა':'Close','შემდეგი':'Next','მეტი':'More',
 'სიცოცხლე':'Life','პაუზა':'Pause','გაგრძელება':'Continue','მთავარი გვერდი':'Main page','გამოტოვება':'Skip','შეეხე ეკრანს':'Tap the screen','კიდევ ერთხელ':'Play again','გამოიწვიე მეგობარი':'Challenge a friend','ახალი მედალი':'New medal','ახალი ბარათი':'New card','მედლები':'Medals','ბარათები':'Cards','კოლექცია':'Collection',
 'კიდევ სცადე':'Try again','თავიდან':'Again','დონე':'Level','ისტორია ერთ წუთში':'History in one minute','ისტორია':'History','თამაში':'Play','დაწყება':'Start','შებრძოლება':'Fight','საყვირი':'Horn','საყვირი: მოუხმე რაზმს':'Horn: call your riders','ხმა':'Sound','თამაშის ველი':'Game field','დიდგორი ასომთავრულად':'Didgori in the old Georgian script',
 'ეს რეჟიმი დამალულია. ლაშქრის აკრეფისას ერთ უცნაურ მხედარს შეეხე...':'This mode is hidden. When you gather the army, touch one strange rider...','გასაგებია':'Got it','დააყენე ტელეფონზე':'Install on your phone','ბრძოლაში გრაგნილი იპოვე და ახალი ბარათი გაიხსნება.':'Find a scroll in battle to open a new card.',
@@ -182,4 +182,5 @@ window.EN={
 'თბილისი ისე აიღე, რომ 6 ქვა დაგრჩეს':'Take Tbilisi with 6 stones left',
 'ოსტატი':'Master builder',
 'გელათში 7 ნაწილი ზუსტად დადე':'Place 7 parts of Gelati perfectly',
+'თამაში შექმნა':'Game made by','მხარი დაუჭირე თამაშს':'Support the game','მალე':'Coming soon',
 };

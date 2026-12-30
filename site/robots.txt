@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /stats.php
+Disallow: /api.php
+Sitemap: https://didgori.ramstart.com/sitemap.xml

@@ -1,5 +1,5 @@
 // keeps the game on the phone, so it opens fast and works without internet
-const C='didgori-6.1';
+const C='didgori-6.2';
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.add('./')))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('.php')||u.pathname.startsWith('/stats'))return;

@@ -2,7 +2,7 @@
 // A challenge link: the same game, but the preview in Facebook or Messenger shows the friend's score.
 declare(strict_types=1);
 $h=(string)file_get_contents(dirname(__DIR__).'/index.html');
-$N=['drum'=>['დოლი','the drum'],'siege'=>['თბილისი','Tbilisi'],'build'=>['გელათი','Gelati'],'duel'=>['ორთაბრძოლა','the duel'],'endless'=>['უსასრულო ბრძოლა','the endless battle'],'enduro'=>['ენდურო','enduro'],'story'=>['დიდგორის ბრძოლა','the Battle of Didgori'],'line'=>['დროის ხაზი','the time line']];
+$N=['ertsu'=>['ერწუხი','the Battle of Ertsukhi'],'deme'=>['დემეტრე','Demetre'],'raid'=>['ღამის რაზმი','the night raid'],'read'=>['წიგნი','the old letters'],'flee'=>['მთაში!','To the mountains'],'drum'=>['დოლი','the drum'],'siege'=>['თბილისი','Tbilisi'],'build'=>['გელათი','Gelati'],'duel'=>['ორთაბრძოლა','the duel'],'endless'=>['უსასრულო ბრძოლა','the endless battle'],'enduro'=>['ენდურო','enduro'],'story'=>['დიდგორის ბრძოლა','the Battle of Didgori'],'line'=>['დროის ხაზი','the time line']];
 $en=($_GET['lang']??'')==='en';
 if(preg_match('/^([a-z]+)\.(\d{1,7})\.([0-2])$/',(string)($_GET['s']??''),$m)&&isset($N[$m[1]])){
   $n=number_format((int)$m[2],0,'',' ');

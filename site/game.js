@@ -2,7 +2,7 @@
 {
 /* ================= basics ================= */
 const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),app=$('app'),ov=$('ov'),hud=$('hud'),hornB=$('horn');
-const VERSION='6.2'; // 2026-12-31: daily time line, battle of the regions, your photo in 1121, challenge links, a quick start
+const VERSION='7.0'; // 2026-12-31: four chapters, David as a child and a young king, nine new levels
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const W=400;let H=700,sc=1; // everything is drawn in a space 400 wide and H high
 const G={i:0,scene:'home',act:'',run:false,lv:1,score:0,bon:0,hits:0,quiz:0,pow:1,t:0,clock:0,shake:0,stop:0,flash:0,parts:[],fx:[],mud:[],toast:null,wait:null,help:0};
@@ -25,7 +25,7 @@ let ac=null,mute=false,noise=null,out=null;try{mute=localStorage.getItem('didgor
 const LOOPS={gallop:3.68,cavalry:6,battle:12,wind:11,night:10,moto:2,war:14.72,calm:24},MANY={bow:3,clang:3,swing:2,hit:3,mud:2},FILES='tak bow1 bow2 bow3 clang1 clang2 clang3 swing1 swing2 hit1 hit2 hit3 mud1 mud2 volley land hurt block boom horn drum charge whinny sheath fire gate page chest crow heart train fw skid crash can applause good win'.split(' ').concat(Object.keys(LOOPS)),RAW={},SND={};
 const b64=t=>{const b=atob(t),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer};
 // on the website every sound is its own file; where files can't be read, SNDLIB names one script that holds them all
-function getSnd(){if(RAW.drum)return;const lib=window.SNDLIB&&new Promise(r=>{const e=document.createElement('script');e.src=window.SNDLIB;e.onload=()=>r(window.SNDB||{});e.onerror=()=>r({});document.head.append(e)});for(const n of FILES)RAW[n]=lib?lib.then(o=>o[n]&&b64(o[n])):fetch('snd/'+n+'.mp3?v=13').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}
+function getSnd(){if(RAW.drum)return;const lib=window.SNDLIB&&new Promise(r=>{const e=document.createElement('script');e.src=window.SNDLIB;e.onload=()=>r(window.SNDB||{});e.onerror=()=>r({});document.head.append(e)});for(const n of FILES)RAW[n]=lib?lib.then(o=>o[n]&&b64(o[n])):fetch('snd/'+n+'.mp3?v=14').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}
 function decode(){getSnd();for(const n of FILES)RAW[n].then(b=>b&&new Promise((o,j)=>ac.decodeAudioData(b,o,j))).then(b=>{if(!b)return;const x=b.getChannelData(0);let i=0;while(i<x.length&&Math.abs(x[i])<.012)i++;SND[n]={b,on:LOOPS[n]?0:Math.max(0,i/b.sampleRate-.002)}}).catch(()=>{})}
 // one sound: v loudness, x place on the screen (left/right), r speed, j random change, gap shortest pause between two
 let voices=0;const lastS={};
@@ -47,7 +47,7 @@ const KICK='x..x..x.x..x..x.',SNR='....x.......x..x',MEL=[147,0,0,147,0,175,0,0,
 let mt=0,ms=0;function music(d,len,hard){if(mute||!ac||SND.war)return;mt+=d;while(mt>=len){mt-=len;const i=ms++%32,k=i%16;if(KICK[k]==='x')drum(hard?.42:.26);if(hard&&SNR[k]==='x')hiss(.1,.14,1500,.7);if(MEL[i])tone(MEL[i],.3,'triangle',hard?.085:.06);if(hard&&k%2===0)hiss(.03,.03,7000);if(hard&&k===0){const b=i?98:73.5;tone(b,len*15,'sawtooth',.03);tone(b*1.5,len*15,'sawtooth',.02)}}}
 
 /* ================= pictures ================= */
-const IM={};const pic=n=>{if(!IM[n]){const i=IM[n]=new Image();i.onload=()=>{ground=null};i.src='art/'+n+'.webp?v=13'}return IM[n].naturalWidth?IM[n]:null};
+const IM={};const pic=n=>{if(!IM[n]){const i=IM[n]=new Image();i.onload=()=>{ground=null};i.src='art/'+n+'.webp?v=14'}return IM[n].naturalWidth?IM[n]:null};
 // x, y, width, height in the sheet, sheet, size factor
 const SP={};{const a={gs:[2,2,94,149],gc:[186,2,155,137],ga:[370,2,114,136],king:[554,2,139,173],fs:[738,2,94,144],fc:[922,2,137,139],fa:[1106,2,111,133],scout:[1290,2,141,146],kip:[2,179,152,153],alan:[186,179,156,137],frank:[370,179,159,144],white:[554,179,144,173],tent:[738,179,180,129],bush:[922,179,143,112],pine:[1106,179,102,155],flag:[1290,179,137,142]},
  b={h0:[2,2,227,212],h1:[233,2,227,212],h2:[464,2,227,212],h3:[695,2,227,212],ilg:[926,2,216,226],ilb:[1157,2,216,214],ban:[1388,2,202,232],heavy:[1619,2,196,192],horn:[2,238,186,93],quiver:[233,238,149,164],shield:[464,238,162,163],bread:[695,238,176,150],fire:[926,238,131,172],cart:[1157,238,208,136],rock:[1388,238,172,132],drum:[1619,238,128,165]};
@@ -186,30 +186,70 @@ const show=h=>{ov.hidden=false;ov.innerHTML=h;tr(ov)},clear=()=>{ov.hidden=true;
 // b: the big word. d: beats. t: text, p: another picture, c + a: two answers (the first is what history says) and the replies,
 // do: something the player does with a finger (hold, tap, swipe, rub, spots), l: what to do, fx: what the picture does, ok: text after it
 const TALE={
- pro:[{p:'swords',b:'დიდგორი',s:'დღეს',d:[
+ c1:[{p:'swords',b:'დიდგორი',s:'დღეს',d:[
     {t:'დილის ნისლში რაღაც ჩანს...',do:'rub',fx:'mist',l:'ნისლი გაფანტე',ok:'უზარმაზარი ხმლები! ვინ დატოვა ისინი აქ?'},
-    {t:'პასუხი წარსულშია. დრო უკან ბრუნდება...',rew:1089,show:'vortex'}]},
+    {t:'პასუხი წარსულშია. დრო უკან ბრუნდება...',rew:1080,show:'vortex'}]},
+  {p:'burn',b:'1080',s:'ქუთაისი',d:[
+    {m:1,t:'სელჯუკებმა ქუთაისი დაწვეს. ხალხი მთაში გარბის.'},
+    {m:2,t:'შენ დავითი ხარ. შვიდი წლის ბიჭი.'},
+    {m:2,t:'„უფლისწულო, წაგვიყვანე!“',do:'hold',s:1.2,fx:'warm',l:'აიღე ჩირაღდანი',ok:'გზა ბნელია, მაგრამ ხალხი შენს სინათლეს მოჰყვება.'}]}],
+ c1b:[{p:'cave',b:'ზამთარი',s:'მთები',d:[
+    {m:1,t:'მთაში ცივა და საჭმელი არ არის. ბევრი ვერ გადარჩა.'},
+    {m:2,t:'ცეცხლი ქრება.',do:'hold',s:1.8,fx:'warm',l:'შეუბერე ცეცხლს',ok:'ხალხი გათბა. ეს ღამე არასოდეს დაგავიწყდება.'}]},
+  {p:'yard',b:'გიორგი',s:'აღმზრდელი',d:[
+    {m:1,t:'გიორგი ჭყონდიდელი შენი აღმზრდელია. მთელი ცხოვრება შენს გვერდით იქნება.'},
+    {m:2,t:'„ხალხს სუსტი მეფე ვერ დაიცავს. დავიწყოთ!“'}]}],
+ c1c:[{p:'monk',b:'წიგნი',d:[
+    {m:2,t:'„ხმალი ხელს უნდა. თავს კი წიგნი.“'},
+    {m:1,t:'დავითი ერთ წიგნს წელიწადში 24-ჯერ წაიკითხავს. ყოველ ჯერზე ბოლოში ნიშანს დასვამს.'},
+    {m:1,t:'ომშიც წიგნები მიჰქონდა. ჯორებით და აქლემებით!'}]}],
+ c1d:[{p:'eq',b:'1088',s:'16 აპრილი, აღდგომა',d:[
+    {m:1,t:'მიწა იძრა! თმოგვის ციხე ინგრევა.',do:'hold',s:2,fx:'quake',l:'მაგრად დადექი',ok:'ჯერ ომი, ახლა მიწისძვრა. ქვეყანა დაიღალა.'}]},
   {p:'crown',b:'16',s:'საქართველო, 1089',d:[
-    {t:'წლის ხარ. მამა, გიორგი მეორე, ტახტს გითმობს.'},
-    {t:'ტაძარში სიჩუმეა. გვირგვინი მძიმეა.',do:'hold',s:1.3,fx:'crown',l:'დაიდგი გვირგვინი',ok:'ახლა შენ მეფე ხარ.'},
-    {p:'kut',t:'მაგრამ ბევრი სოფელი ცარიელია. სელჯუკები ყოველ წელს ბრუნდებიან.'}]},
-  {p:'trib',b:'ხარკი',s:'1099',d:[
+    {m:1,t:'წლის ხარ. მამა, გიორგი მეორე, ტახტს გითმობს.'},
+    {t:'ტაძარში სიჩუმეა. გვირგვინი მძიმეა.',do:'hold',s:1.3,fx:'crown',l:'დაიდგი გვირგვინი',ok:'ახლა შენ მეფე ხარ.'}]}],
+ c2:[{p:'kut',b:'მეფე',s:'1089',d:[
+    {m:1,t:'მეფე ხარ, მაგრამ სოფლები ცარიელია. ხალხი ისევ მთაშია.'},
+    {m:1,t:'დიდი ჯარი არ გაქვს. პატარა რაზმი გყავს, სამაგიეროდ ერთგული.'},
+    {t:'როგორ დაარტყამ ძლიერ მტერს?',c:['მოულოდნელად და სწრაფად','დიდ ომს გამოვუცხადებ'],a:['სწორია! დავითი მოულოდნელად ესხმოდა თავს და ქრებოდა.','ჯერ ადრეა. დავითი პატარა რაზმით მოულოდნელად ესხმოდა თავს.']}]}],
+ c2b:[{p:'vil',b:'სახლში',d:[
+    {m:1,t:'მტერმა უკან დაიხია. ხალხი მთიდან ბარში ჩამოვიდა.'},
+    {t:'ბუხრებიდან ისევ კვამლი ამოდის.'}]},
+  {p:'cas',b:'ღალატი',s:'კლდეკარი',d:[
+    {m:1,t:'მაგრამ მტერი მარტო გარეთ არ არის. დიდებულებიც ღალატობენ.'}]}],
+ c2c:[{p:'trib',b:'ხარკი',s:'1099',d:[
     {t:'ათი წელი ძალას აგროვებდი. დღეს ისინი ისევ ოქროს ითხოვენ.'},
     {t:'ეზოში ყველა გაჩუმდა. შენს პასუხს ელოდებიან.',c:['არ მივცემ','მივცემ'],a:['სწორედ ასე ქნა დავითმა!','სინამდვილეში დავითმა უარი თქვა.']},
     {t:'ზანდუკი ცარიელი დარჩება.',do:'swipe',dir:'down',fx:'lid',l:'დახურე ზანდუკი',ok:'ხარკი აღარ იქნება. ამას ომი მოჰყვება.'}]},
+  {p:'ert',b:'1104',s:'ერწუხი',d:[
+    {m:1,t:'განძის ათაბაგი დიდი ჯარით მოვიდა. მტერი ყველა მხარესაა.'},
+    {m:1,t:'სხვა მეფეები ჯარის უკან დგანან. შენ პირველი შედიხარ.'}]}],
+ c2d:[{p:'win',b:'ოთხი',s:'ცხენი',d:[
+    {m:1,t:'სამი ცხენი მოგიკლეს. ბრძოლა მეოთხეზე დაასრულე.'},
+    {m:1,t:'სარტყელი შეიხსენი და სისხლი დაიღვარა. ყველა შეშინდა: მეფე დაჭრილია!',c:['სისხლი მტრისაა','დავიჭერი'],a:['სწორია! სისხლი მტრის იყო. მეფე მთელია.','არა, მეფე მთელი იყო. სისხლი მტრის აღმოჩნდა.']}]},
   {p:'pass',b:'40 000',s:'დარიალი, 1118',d:[
     {t:'ჯარი გჭირდება. მთებს იქით ყივჩაღები არიან, შენი ცოლის ხალხი.',do:'rub',fx:'snow',l:'თოვლი თითით გაწმინდე',ok:'40 000 ოჯახი გადმოდის! თითო ოჯახი თითო მეომარს გაძლევს.'}]},
-  {p:'camp',b:'1121',s:'ზაფხული',d:[
+  {p:'march',b:'5 000',s:'მონასპა',d:[
+    {m:1,t:'რჩეული მხედრები მარტო მეფეს ემორჩილებიან. ამ რაზმს მონასპა ჰქვია.'},
+    {t:'ხალხი დაბრუნდა. ჯარი მზად არის. ახლა დიდი ბრძოლა მოდის.'}]}],
+ c3:[{p:'camp',b:'1121',s:'ზაფხული',d:[
     {t:'სულთანმა ლაშქარი გამოგზავნა. სათავეში ილღაზია, ვინც ჯვაროსნები დაამარცხა.'},
+    {t:'საღამოს მათ ბანაკს უთვალთვალებ.',do:'spots',l:'იპოვე 5 ცეცხლი',at:[[122,290],[312,328],[302,252],[400,268],[496,314]],ok:'ხუთი კი არა, ცეცხლებს ბოლო არ უჩანს...'}]}],
+ c3d:[{p:'swords',b:'დიდგორი',s:'დღეს',d:[
+    {t:'დილის ნისლში რაღაც ჩანს...',do:'rub',fx:'mist',l:'ნისლი გაფანტე',ok:'უზარმაზარი ხმლები! ვინ დატოვა ისინი აქ?'},
+    {t:'პასუხი წარსულშია. დრო უკან ბრუნდება...',rew:1121,show:'vortex'}]},
+  {p:'camp',b:'1121',s:'ზაფხული',d:[
+    {t:'შენ მეფე დავითი ხარ. სულთანმა ლაშქარი გამოგზავნა. სათავეში ილღაზია, ვინც ჯვაროსნები დაამარცხა.'},
     {t:'საღამოს მათ ბანაკს უთვალთვალებ.',do:'spots',l:'იპოვე 5 ცეცხლი',at:[[122,290],[312,328],[302,252],[400,268],[496,314]],ok:'ხუთი კი არა, ცეცხლებს ბოლო არ უჩანს...'}]}],
  eve:[{p:'council',b:'საბჭო',s:'1121 წლის აგვისტო',d:[
     {t:'ცეცხლთან ყველა შეიკრიბა: შენი ვაჟი, ყივჩაღები, ფრანკები.'},
     {t:'„მეფეო, სად დავხვდეთ?“',c:['ტყიან მთებში','ღია ველზე'],a:['სწორია! ვიწროში დიდი ჯარი ვერ იშლება.','დავითმა ტყიანი მთები აირჩია: ვიწროში დიდი ჯარი ვერ იშლება.']}]},
   {p:'march',b:'ჩუმად',s:'ნიჩბისის ხეობა, 11 აგვისტო',d:[
     {t:'უკან გზა ტოტებით ჩაკეტე. ახლა ან გაიმარჯვებ, ან აქ დარჩები.'},
-    {t:'ჩუ! მტრის მზვერავი ახლოსაა.',do:'hold',s:2.6,fx:'breath',l:'სუნთქვა შეიკავე',ok:'გაიარა. ვერავინ დაგინახა.'}]},
-  {p:'riders',b:'200',s:'12 აგვისტო, დილა',d:[
-    {t:'მხედარი შენი ბანაკიდან გარბის. მტერს ასე ეგონება.',do:'swipe',dir:'up',fx:'flag',l:'ასწიე თეთრი დროშა',ok:'მტერი მათ უშვებს. ხრიკი დაიწყო!'}]}],
+    {m:1,t:'მეფის მზვერავებს მსტოვრები ერქვათ. ამაღამ შენც მსტოვარი ხარ.'},
+    {t:'ჩუ! მტრის მზვერავი ახლოსაა.',do:'hold',s:2.6,fx:'breath',l:'სუნთქვა შეიკავე',ok:'გაიარა. ვერავინ დაგინახა.'}]}],
+ r200:[{p:'riders',b:'200',s:'12 აგვისტო, დილა',d:[
+    {m:1,t:'მხედარი შენი ბანაკიდან გარბის. მტერს ასე ეგონება.',do:'swipe',dir:'up',fx:'flag',l:'ასწიე თეთრი დროშა',ok:'მტერი მათ უშვებს. ხრიკი დაიწყო!'}]}],
  mid:[{p:'chaos',b:'ქაოსი',d:[
     {t:'მათი მეთაურები დაჭრილები არიან. ბრძანებას აღარავინ იძლევა.'},
     {t:'შენი ლაშქარი ნიშანს ელოდება. დადექი დოლთან!'}]}],
@@ -218,8 +258,8 @@ const TALE={
     {t:'როდის მისცემ ნიშანს?',c:['როცა ღრმად შემოვლენ','ახლავე'],a:['სწორია! მაშინ გვერდიდან დარტყმა უფრო ძლიერია.','მოიცადე. როცა ღრმად შემოვლენ, დარტყმა უფრო ძლიერია.']}]}],
  vic:[{p:'chase',b:'3 საათი',d:[
     {t:'მეტი არ დასჭირდა. ილღაზი თავში დაჭრილი გარბის.'},
-    {t:'მზე ჩადის. ხელი დაგეღალა.',do:'swipe',dir:'down',fx:'sword',l:'ხმალი ჩააგე',ok:'დიდგორის ველი შენია.'}]},
-  {p:'tbil',b:'1122',s:'თებერვალი',d:[
+    {t:'მზე ჩადის. ხელი დაგეღალა.',do:'swipe',dir:'down',fx:'sword',l:'ხმალი ჩააგე',ok:'დიდგორის ველი შენია.'}]}],
+ c4:[{p:'tbil',b:'1122',s:'თებერვალი',d:[
     {t:'თოვს. თბილისი თითქმის 400 წელია სხვის ხელშია.'},
     {t:'კედლებზე მათი დროშები დგას. ქვის სატყორცნი მოიტანე!'}]}],
  gate:[{p:'tbil',b:'თბილისი',s:'1122',d:[
@@ -242,11 +282,12 @@ const TALE={
     {t:'ენდუროს მრბოლელიც სახლში დაბრუნდა!'}]}]};
 function fit(e,max){e.style.fontSize=max+'px';const w=e.scrollWidth,b=e.parentElement.clientWidth-parseFloat(getComputedStyle(e.parentElement).paddingLeft)*2;if(w>b)e.style.fontSize=max*b/w+'px'}
 const ICON={hold:'<path d="M12 3a5 5 0 0 1 5 5v5M7 13V8a5 5 0 0 1 5-5M12 8v13M7 17l2 4M17 17l-2 4"/>',tap:'<path d="M12 2v6M4 5l4 5M20 5l-4 5M6 14h12v6H6z"/>',up:'<path d="M12 21V4M5 11l7-7 7 7"/>',down:'<path d="M12 3v17M5 13l7 7 7-7"/>',rub:'<path d="M3 8c4-6 6 6 9 0s6 6 9 0M3 17c4-6 6 6 9 0s6 6 9 0"/>'};
+const SRC=['','მატიანე წერს','ასე წარმოვიდგენთ'];
 let A=null; // the action the player is doing right now
 function story(k){const P=TALE[k];let i=0,b=0,ready=false,armed=false,tm=0;hud.hidden=hornB.hidden=true;G.run=false;G.parts=[];G.talk=G.toast=null;
   const line=t=>{const e=$('ln');e.innerHTML=L(t).split(' ').map((w,n)=>`<span style="animation-delay:${n*45}ms">${w}</span>`).join(' ');place()},
    place=()=>{const e=ov.querySelector('.big');if(e)G.ty=(e.getBoundingClientRect().top-app.getBoundingClientRect().top)/sc},
-   open=()=>{const p=P[i];b=0;G.ty=G.tv=H*.55;show(`<div id="story"><div id="seg">${P.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><button id="skip">გამოტოვება</button><span class="big">${p.b}</span><p id="ln" aria-live="polite"></p><div id="act"></div><small id="nx">${p.s||''}<b>შეეხე ეკრანს</b></small></div>`);G.scene='story';G.pic=p.p;G.pt=0;fit(ov.querySelector('.big'),innerHeight<620?64:92);
+   open=()=>{const p=P[i];b=0;G.ty=G.tv=H*.55;show(`<div id="story"><div id="seg">${P.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><button id="skip">გამოტოვება</button><span class="big">${p.b}</span><em id="sr" class="src"></em><p id="ln" aria-live="polite"></p><div id="act"></div><small id="nx">${p.s||''}<b>შეეხე ეკრანს</b></small></div>`);G.scene='story';G.pic=p.p;G.pt=0;fit(ov.querySelector('.big'),innerHeight<620?64:92);
      const s=$('story');s.onclick=()=>{if(ready&&armed)go()};$('skip').onclick=e=>{e.stopPropagation();quit();next()};s.onpointerdown=e=>{armed=ready;wake();press(e)};s.onpointermove=move;s.onpointerup=s.onpointercancel=()=>{if(A)A.on=false};s.onkeydown=e=>{if(A&&!A.done&&(e.key==='Enter'||e.key===' ')&&e.target.id!=='skip'){e.preventDefault();if(A.type==='hold')A.on=true;else if(!e.repeat)A.type==='tap'?hit():finish()}else if(e.key==='Enter'||e.key===' ')armed=ready};s.onkeyup=()=>{if(A)A.on=false};beat()},
    set=()=>{ready=false;clearTimeout(tm);tm=setTimeout(()=>{ready=true;const n=$('nx');if(n)n.classList.add('on')},380)},
    quit=()=>{clearTimeout(tm);A=null;G.show=null},
@@ -254,12 +295,12 @@ function story(k){const P=TALE[k];let i=0,b=0,ready=false,armed=false,tm=0;hud.h
      if(q.c){const o=[0,1].sort(()=>Math.random()-.5);z.className='two';z.innerHTML=o.map(j=>`<button class="opt" data-j="${j}">${q.c[j]}</button>`).join('');tr(z);z.querySelectorAll('.opt').forEach(x=>x.onclick=e=>{e.stopPropagation();const ok=x.dataset.j==='0';if(ok){G.bon++;good()}else drum();G.punch=1;z.innerHTML='';line(q.a[ok?0:1]);set()})}
      else if(q.do){z.className='orb';z.innerHTML=`<button aria-label="${q.l}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[q.do==='swipe'?q.dir:q.do]||''}</svg><b></b></button><strong>${q.l}</strong>`;tr(z);A={type:q.do,q,n:q.n||1,k:0,p:0,v:0,on:false,t:0,got:new Set(),w:[],end:()=>{z.innerHTML='';z.className='';if(q.ok)line(q.ok);good();set()}};z.firstChild.className=q.do+' '+(q.dir||'');tm=setTimeout(()=>{if(A&&!A.done&&$('nx')){$('nx').classList.add('on','help');$('nx').querySelector('b').onclick=e=>{e.stopPropagation();finish()}}},11000)}
      else{z.className='';set()}
-     line(q.t);G.show=q.show?{k:q.show,t:0}:null;if(q.rew)back(q.rew)},
+     {const e=$('sr');e.textContent=q.m?L(SRC[q.m]):'';e.hidden=!q.m}line(q.t);G.show=q.show?{k:q.show,t:0}:null;if(q.rew)back(q.rew)},
    back=y=>{ready=false;clearTimeout(tm);const e=ov.querySelector('.big'),a=new Date().getFullYear(),t0=performance.now(),T=calm?1:2100;let o=a;e.classList.remove('sm');if($('nx').firstChild.nodeType===3)$('nx').firstChild.data=' ';const f=()=>{if(!e.isConnected)return;const u=cl((performance.now()-t0)/T,0,1),v=Math.round(a-(a-y)*(u<.5?2*u*u:1-2*(1-u)*(1-u)));e.textContent=v;fit(e,innerHeight<620?64:92);G.punch=u<1?.5+u*.8:1;if(Math.floor(o/45)!==Math.floor(v/45))tone(300+u*500,.05,'square',.025);o=v;place();if(u<1)requestAnimationFrame(f);else{G.flash=.1;G.shake=.3;drum(.6);set()}};requestAnimationFrame(f)},
    go=()=>{ready=false;drum(.2);$('nx').classList.remove('help');if(++b<P[i].d.length)return beat();if(++i<P.length)return open();quit();next()};
   open()}
 const finish=()=>{if(!A||A.done)return;A.done=1;A.p=1;A.k=A.n;G.punch=1;const f=A.q.fx;
-  if(f==='lid'){G.shake=.4;if(!snd('chest',.9)){thud();drum(.5)}puff(200,H*.5,30,'#c9b78e',150)}if(f==='sword'&&!snd('sheath',.8)){hiss(.35,.14,3200,2);tone(700,.3,'triangle',.05,250)}if(f==='flag')swoosh();if(f==='crown'){horn();G.flash=0;for(let i=0;i<40;i++)puff(200+rand(-60,60),H*.26,1,'#ffd76a',150)}if(f==='drum'){horn();cheer(.9);G.shake=.5}if(f==='gate'){G.shake=.4;horn();if(!snd('gate',1))thud()}A.end()};
+  if(f==='lid'){G.shake=.4;if(!snd('chest',.9)){thud();drum(.5)}puff(200,H*.5,30,'#c9b78e',150)}if(f==='sword'&&!snd('sheath',.8)){hiss(.35,.14,3200,2);tone(700,.3,'triangle',.05,250)}if(f==='flag')swoosh();if(f==='warm'){snd('fire',.8);for(let i=0;i<24;i++)puff(200+rand(-60,60),H*.5,1,'#ffb14a',150)}if(f==='quake'){thud(200,.9);blast();G.shake=.5}if(f==='crown'){horn();G.flash=0;for(let i=0;i<40;i++)puff(200+rand(-60,60),H*.26,1,'#ffd76a',150)}if(f==='drum'){horn();cheer(.9);G.shake=.5}if(f==='gate'){G.shake=.4;horn();if(!snd('gate',1))thud()}A.end()};
 const hit=()=>{if(!A||A.done)return;A.k++;A.p=A.k/A.n;G.punch=.35;G.shake=.14;if(A.q.fx==='gate'){thud();tone(90,.3,'sawtooth',.05,60);puff(200+rand(-30,30),H*rand(.15,.45),8,'#d9e2ea',90)}else{drum(.55);A.w.push(0)}if(A.k>=A.n)finish()};
 function press(e){if(!A||A.done||e.target.id==='skip')return;const p=pos(e);A.x0=p.x;A.y0=p.y;A.x=p.x;A.y=p.y;A.on=true;if(A.type==='tap')hit();if(A.type==='rub')rub(p);
   if(A.type==='spots'){let f=-1;A.q.at.forEach((a,i)=>{const [x,y]=spotAt(G.pic,H*.68,G.pt,...a);if(!A.got.has(i)&&Math.hypot(x-p.x,y-p.y)<34)f=f<0?i:f});if(f>=0){A.got.add(f);A.p=A.got.size/A.q.at.length;tone(440+A.got.size*90,.16,'triangle',.12);puff(p.x,p.y,14,'#ffb14a',90);if(A.p>=1)finish()}}}
@@ -272,6 +313,8 @@ function actUp(d){A.t+=d;const y=cl((G.ty||H*.5)-10,120,H*.66);if(A.type==='rub'
   A.v+=(A.p-A.v)*Math.min(1,d*7);A.w=A.w.map(w=>w+d).filter(w=>w<.7);if(A.done){const o=A.f||0;A.f=o+d;}if(A.q.fx==='hoof'){const v=A.done?cl(1-A.f/6,.15,1):A.p,o=Math.floor((A.t-d)*8);if(v>.03&&!SND.gallop&&o!==Math.floor(A.t*8)&&o%3<2)drum(.03+.17*v)}const e=ov.querySelector('#act button');if(e){e.style.setProperty('--p',A.p*100);if(A.type==='spots')e.lastChild.textContent=A.got.size+'/'+A.q.at.length}}
 function drawAct(h){const f=A.q.fx,t=G.clock;
   if(f==='crown'){const r=70+A.v*170;glow(200,h*.34,r,'#ffcf5c'+(A.done?'cc':'88'));if(A.on&&!A.done&&Math.random()<.5)puff(200+rand(-70,70),h*.6,1,'#ffd76a',60)}
+  if(f==='warm'){glow(200,h*.9,90+A.v*260,'#ff9a3c'+(A.done?'cc':'88'));if(!calm&&Math.random()<.2+A.v*.7)puff(200+rand(-60,60),h*.86,1,'#ffb14a',90)}
+  if(f==='quake'&&!A.done){G.shake=Math.max(G.shake,.12+.3*A.v);if(Math.random()<.5)puff(rand(20,380),rand(0,h*.5),2,'#b9a88a',60);if(Math.random()<.05)thud(200,.5)}
   if(f==='hoof'&&A.v>.01)for(let i=0;i<8;i++){const x=((i*70+t*95)%(W+170))-80,y=h*(.72+(i%3)*.075);spr(i===3?'hero':'gc',x,y,1.05+(i%3)*.18,1,{t:t+i*.7,move:1,flat:1,a:A.v*.55});if(Math.random()<.05)puff(x-20,y,1,'#f3d9a0',20)}
   if(f==='breath'){const a=A.done?cl(1-A.f*2,0,1):1,q=c.createRadialGradient(200,h*.55,h*(.62-.42*A.v),200,h*.55,h*(.95-.4*A.v));q.addColorStop(0,'#0000');q.addColorStop(1,'#05030af5');c.globalAlpha=a;c.fillStyle=q;c.fillRect(0,0,W,h);c.globalAlpha=1}
   for(const w of A.w){c.strokeStyle=`rgba(255,215,120,${(.7-w)})`;c.lineWidth=6*(1-w);c.beginPath();c.arc(200,h*.55,30+w*340,0,7);c.stroke()}
@@ -300,7 +343,7 @@ function glow(x,y,r,col){const q=c.createRadialGradient(x,y,2,x,y,r);q.addColorS
 
 /* --- I: gather the army --- */
 const TR=[{n:'ქართველი',v:5000,s:'gc'},{n:'ყივჩაღი',v:5000,s:'kip'},{n:'ალანი',v:500,s:'alan'},{n:'ფრანკი',v:200,s:'frank'}];
-const LINES={camp:[[2.6,'rid','მათი მეთაურები აქ არიან!'],[13,'rid','ბანაკი აირია! არ გაჩერდე!']],ride:[[3.4,'mon','მეფეო, შენს უკან ვართ!'],[16.4,'kip','ისრები არ დაზოგოთ!'],[29.6,'dem','მამა, ჯერ ვიცდი...'],[36.2,'moto','უკაცრავად, თბილისი საით არის?'],[39.6,'dav','პირდაპირ! მერე მარჯვნივ!'],[45,'dav','წინ! უკან გზა არ არის!'],[60,'mon','ხაზი იშლება!']],boss:[[2.4,'ilg','აქამდე როგორ მოხვედი?']]};
+const LINES={camp:[[2.6,'rid','ახლა გარღვევა! ყველა ჩემთან!'],[13,'rid','ბანაკი აირია! არ გაჩერდე!']],ride:[[3.4,'mon','მეფეო, შენს უკან ვართ!'],[16.4,'kip','ისრები არ დაზოგოთ!'],[29.6,'dem','მამა, ჯერ ვიცდი...'],[36.2,'moto','უკაცრავად, თბილისი საით არის?'],[39.6,'dav','პირდაპირ! მერე მარჯვნივ!'],[45,'dav','წინ! უკან გზა არ არის!'],[60,'mon','ხაზი იშლება!']],boss:[[2.4,'ilg','აქამდე როგორ მოხვედი?']]};
 const FIRST=[['mon','მეფეო, მოვედით!'],['kip','სტეპის ისრები შენია!'],['alan','მთები გადმოვიარეთ!'],['frank','ხმალი მზად არის!']];
 // what people say when the lost rider appears
 const MOTO=[['mon','ეს ვინ არის?! არ შეეხო!'],['kip','რკინის ცხენი! მეც მინდა!'],['moto','უკაცრავად, რომელი წელია?'],['frank','ეს ცხენი რატომ ღრიალებს?'],['moto','ბენზინი ხომ არ გაქვთ?'],['alan','ცხენები გადამირია!']];
@@ -330,26 +373,26 @@ ACT.gather={cap:'1',n:'ლაშქარი',hint:'შეეხე მხედ
 // touched the rider: history breaks and everything starts from the beginning
 const OOPS=['ლაშქარში ენდუროს მრბოლელი აიყვანე. ისტორია აირია და ბრძოლა წააგე!','ისევ ის! მეფეს ჰკითხა, ბენზინგასამართი სად არისო.','ახლა მთელ მონასპას მოტოციკლი უნდა. ომზე აღარავინ ფიქრობს!','ილღაზიმ მოტოციკლი დაინახა და სელფი მოითხოვა. ბრძოლა გადაიდო!'];
 let oops=0;function caught(){const q=G.moto;G.run=false;G.shake=.5;G.flash=.2;G.talk=null;if(!snd('skid',.75))hiss(.5,.25,1700,4);wah();buzz([60,40,160]);toast('უი!',1);say(q.x,q.f*H-80,'ვააა!','#ffe08a',30);puff(q.x,q.f*H-20,26,'#5b3a20',200);for(let i=0;i<9;i++)splat(40+(i%3)*160+rand(-40,40),H*(.16+(i/3|0)*.3)+rand(-50,50),rand(46,96));
- setTimeout(()=>{if(G.scene!=='play'||G.act!=='gather')return;G.moto=null;award('moto');G.scene='moto';G.toast=null;hud.hidden=true;show(`<div class="sheet"><h2>უი!</h2><p>${OOPS[oops++%OOPS.length]}</p><p class="hey">მაგრამ მოტოციკლი შენთან დარჩა!</p><button class="opt" id="en">ენდუროთი სახლში</button><button class="go" id="a">თავიდან დაწყება</button><button class="txt" id="b">მთავარი გვერდი</button></div>`);$('en').onclick=()=>{wake();fresh();play('enduro')};$('a').onclick=()=>{horn();fresh();STEPS[0]()};$('b').onclick=home},950)}
+ setTimeout(()=>{if(G.scene!=='play'||G.act!=='gather')return;G.moto=null;award('moto');G.scene='moto';G.toast=null;hud.hidden=true;show(`<div class="sheet"><h2>უი!</h2><p>${OOPS[oops++%OOPS.length]}</p><p class="hey">მაგრამ მოტოციკლი შენთან დარჩა!</p><button class="opt" id="en">ენდუროთი სახლში</button><button class="go" id="a">თავიდან დაწყება</button><button class="txt" id="b">მთავარი გვერდი</button></div>`);$('en').onclick=()=>{wake();fresh();play('enduro')};$('a').onclick=()=>goCh(2);$('b').onclick=home},950)}
 const fresh=()=>Object.assign(G,{i:0,score:0,bon:0,hits:0,quiz:0,pow:1,help:0,parts:[],fx:[],toast:null,talk:null,show:null,solo:0});
 
 /* --- II: sneak past the guards --- */
 const RAY=96,ANG=.42,GY=172;
-ACT.sneak={cap:'2',n:'ხაფანგი',hint:'გადაასრიალე თითი. სინათლეში არ მოხვდე',
+ACT.sneak={cap:'2',m:2,n:'მსტოვარი',hint:'გადაასრიალე თითი. სინათლეში არ მოხვდე',
  init(){const n=3+G.lv,sp=[36,50,64][G.lv];G.susp=0;G.seen=0;G.band={x:200,y:H-40,d:1};G.goal={x:200,y:GY};G.to=null;
   G.pat=Array.from({length:n},(_,i)=>({x:70+((i*137)%260),y:H*(.38+.42*i/(n-1)),d:i%2?1:-1,s:sp*(1+.12*(i%3))}));G.bush=G.pat.map((p,i)=>({x:i%2?104:296,y:p.y+H*.21/(n-1)}))},
  tap(p){G.to=p},drag(p,dx,dy,mouse){if(ptr.on)G.to=p},
  up(d){music(d,.3,false);const b=G.band;let [dx,dy]=axis();if(ptr.on&&G.to){dx=G.to.x-b.x;dy=G.to.y-b.y}else{dx*=9;dy*=9}const m=Math.hypot(dx,dy);b.mv=m>4;if(b.mv){const v=Math.min(72*d,m);b.x=cl(b.x+dx/m*v,34,366);b.y=cl(b.y+dy/m*v,150,H-22);if(Math.abs(dx)>3)b.d=dx>0?1:-1}
   const hid=b.hid=G.bush.some(q=>Math.hypot(q.x-b.x,q.y-b.y)<28);let seen=false;for(const p of G.pat){p.x+=p.d*p.s*d;if(p.x>345)p.d=-1;if(p.x<55)p.d=1;const ex=b.x-p.x,ey=b.y-p.y,r=Math.hypot(ex,ey);p.see=!hid&&(r<20||(r<RAY&&Math.abs(Math.atan2(ey,ex*p.d))<ANG));if(p.see)seen=true}
   if(seen)G.seen=1;G.susp=cl(G.susp+(seen?[55,85,115][G.lv]:-14)*d,0,100);if(seen&&Math.floor(G.t*7)!==Math.floor((G.t-d)*7))tone(880,.06,'square',.03);setHud(0,0,G.susp/100);
-  if(G.susp>=100)return lose();{const q=1-(b.y-GY)/(H-40-GY),w=[[.03,'თეთრი დროშა ჩანს. ნელა...'],[.4,'ჩვენს შესახვედრად გამოდიან.'],[.74,'ახლოს ვართ. იარაღი დამალეთ!']][G.tl];if(w&&q>w[0]){G.tl++;talk('rid',w[1])}}
-  if(Math.hypot(b.x-200,b.y-GY)<38){G.score+=500;G.heroAt={x:200,y:230};toast('დარტყმა!',1);G.shake=.5;G.flash=.15;horn();cheer(.9);if(!G.seen)award('shadow');puff(200,GY-8,40,'#ffd76a',160);next()}},
+  if(G.susp>=100)return lose();{const q=1-(b.y-GY)/(H-40-GY),w=[[.03,'ჩუმად. ბუჩქიდან ბუჩქამდე.'],[.4,'კარვებს ვითვლი... ბევრია!'],[.74,'აი, მეთაურების კარავი!']][G.tl];if(w&&q>w[0]){G.tl++;talk('rid',w[1])}}
+  if(Math.hypot(b.x-200,b.y-GY)<38){G.score+=500;toast('ყველაფერი ვნახე!',1);good();if(!G.seen)award('shadow');puff(200,GY-8,40,'#ffd76a',160);done(1.3)}},
  draw(){field();SH={x:-.5,y:.26,a:.5};spr('tent',84,GY,.85);spr('tent',316,GY,.85);spr('tent',200,GY+2,1.3);for(const x of[132,268]){spr('fire',x,GY+22,.6,1,{flat:1});flame(x,GY+18,.8,x)}
   c.strokeStyle='#ffd24a';c.lineWidth=3;c.setLineDash([7,7]);c.lineDashOffset=-G.t*16;c.beginPath();c.ellipse(200,GY+2,56,19,0,0,7);c.stroke();c.setLineDash([]);
   // each guard's torch lights the ground in front of him: the light is what you must not step into
   const cone=(g,m)=>{for(const p of G.pat){const q=g.createRadialGradient(p.x,p.y-10,4,p.x,p.y-10,RAY),k=p.see?(m?'#ff7a5a':'#ff3b22'):m?'#ffdc9c':'#ffcf6a';q.addColorStop(0,k+(m?'ff':'99'));q.addColorStop(.72,k+(m?'e0':'4c'));q.addColorStop(1,k+(m?'70':'2a'));g.fillStyle=q;g.beginPath();g.moveTo(p.x,p.y-10);g.arc(p.x,p.y-10,RAY,p.d>0?-ANG:Math.PI-ANG,p.d>0?ANG:Math.PI+ANG);g.fill()}};cone(c,0);
   const L=G.bush.map(q=>[q.y+9,()=>spr('bush',q.x,q.y+14,1.15,1,{a:G.band.hid?.78:1,sw:1,ph:q.x})]);G.pat.forEach((p,i)=>L.push([p.y,()=>{spr(i%2?'scout':'fc',p.x,p.y+4,1.05,p.d,{t:G.t+i,move:1});EM.push([p.x+p.d*17,p.y-32,.36,i]);lamp(p.x+p.d*8,p.y-18,62,'#ffc88c',.85*flick(i));if(p.see){c.font='900 34px Krt,serif';c.textAlign='center';c.lineWidth=6;c.strokeStyle='#0d0807';c.strokeText('!',p.x,p.y-54);c.fillStyle='#ff4a38';c.fillText('!',p.x,p.y-54)}}]));
-  const b=G.band;L.push([b.y,()=>{for(const [x,y,n] of[[-20,-8,'gc'],[18,-7,'gc'],[-10,6,'gc'],[11,5,'white']])spr(n,b.x+x,b.y+y,.92,b.d,{t:G.t+x,move:b.mv})}]);L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());if(!calm)for(let i=0;i<4;i++){const x=((i*170+G.t*(9+i*4))%(W+300))-150;c.globalAlpha=.2;c.drawImage(cloud('#cfd8ea',i),x-150,H*(.3+i*.17)-50,300,100)}c.globalAlpha=1;drawFx(0);drawParts(0);PL=1;lamp(b.x,b.y-16,84,'#d3dcff',.7);
+  const b=G.band;L.push([b.y,()=>{for(const [x,y,n] of[[-20,-8,'gc'],[18,-7,'gc'],[-10,6,'gc'],[11,5,'alan']])spr(n,b.x+x,b.y+y,.92,b.d,{t:G.t+x,move:b.mv})}]);L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());if(!calm)for(let i=0;i<4;i++){const x=((i*170+G.t*(9+i*4))%(W+300))-150;c.globalAlpha=.2;c.drawImage(cloud('#cfd8ea',i),x-150,H*(.3+i*.17)-50,300,100)}c.globalAlpha=1;drawFx(0);drawParts(0);PL=1;lamp(b.x,b.y-16,84,'#d3dcff',.7);
   relight([[0,[112,120,182]],[.25,[104,118,190]],[1,[92,106,178]]],{cl:.3,v:.4,cut:g=>cone(g,1)});flames();drawFx(1);
   if(!calm)for(let i=0;i<9;i++){const x=(i*97+Math.sin(G.clock*.5+i*2)*40+W)%W,y=H*(.3+(i*37%60)/100)+Math.cos(G.clock*.7+i)*22,a=Math.max(0,Math.sin(G.clock*1.7+i*1.3));if(a<.1)continue;c.globalCompositeOperation='lighter';c.globalAlpha=a*.8;c.drawImage(soft('#d8ff7a'),x-6,y-6,12,12);c.globalCompositeOperation='source-over';c.globalAlpha=1}
   if(G.susp>45)edge('255,50,20',(G.susp-45)/110)}};
@@ -360,7 +403,7 @@ const hy=()=>Z.mode==='camp'?70:H*.29,top=()=>Z.mode==='camp'?120:hy()+58,sz=y=>
 const FOE={lancer:{s:'fc',hp:2,v:150,p:20},spear:{s:'fs',hp:2,v:0,p:15},archer:{s:'fa',hp:2,v:0,p:20,shoot:2.3},heavy:{s:'heavy',hp:7,v:0,p:50},scout:{s:'scout',hp:3,v:120,p:30,shoot:1.7},ban:{s:'ban',hp:5,v:105,p:60},boss:{s:'ilb',hp:1,v:0,p:1000}};
 const DROP={camp:['quiver','fire','shield','bread'],ride:['quiver','kip','fire','shield','quiver','bread','gc','fire','quiver','frank','bread','shield'],boss:['bread','fire','quiver','kip','shield','bread'],endless:['quiver','fire','kip','bread','shield','quiver','gc','fire','bread','quiver','frank','shield']};
 const GOT={fire:'ცეცხლოვანი ისრები!',quiver:'მეტი ისარი!',shield:'ფარი!',bread:'+1 სიცოცხლე',kip:'ყივჩაღი შენთანაა!',gc:'მონასპა შენთანაა!',frank:'ფრანკი შენთანაა!'};
-function arena(mode){const ride=mode!=='camp',max=[7,5,4][G.lv]+Math.min(2,G.help);Z={mode,max,P:{x:ride?96:200,y:ride?H*.66:200,hp:max,inv:1.6,sh:0,cd:.4,dir:1,t:0},S:[],E:[],B:[],K:[],D:[],A:[],R:[],LN:[],Q:[],C:[],F:[],horn:Math.min(60,G.bon*20),combo:0,ct:0,sx:0,next:.8,ev:0,dt:5,di:0,kills:0,dn:0};Z.P.tx=Z.P.x;Z.P.ty=Z.P.y;hornB.hidden=!ride;hornB.classList.remove('on');
+function arena(mode){const ride=mode!=='camp',max=[7,5,4][G.lv]+Math.min(2,G.help)+(PK.h?1:0);Z={mode,max,P:{x:ride?96:200,y:ride?H*.66:200,hp:max,inv:1.6,sh:0,cd:.4,dir:1,t:0},S:[],E:[],B:[],K:[],D:[],A:[],R:[],LN:[],Q:[],C:[],F:[],horn:Math.min(60,G.bon*20),combo:0,ct:0,sx:0,next:.8,ev:0,dt:5,di:0,kills:0,dn:0};Z.P.tx=Z.P.x;Z.P.ty=Z.P.y;hornB.hidden=!ride;hornB.classList.remove('on');
   if(ride)for(let i=0;i<7;i++)decor(rand(0,W));else Z.D=[[62,190,'tent',1],[338,210,'tent',1],[58,H*.62,'tent',1.05],[345,H*.68,'cart',.9],[120,H*.8,'fire',.75],[290,H*.42,'fire',.75],[90,H*.4,'drum',.7],[318,H*.86,'tent',1]].map(([x,y,n,s])=>({x,y,n,s}));dropCard({camp:8,ride:21,boss:9}[mode])}
 const after=(t,f)=>Z.Q.push({t,f});
 // things left on the field: burnt grass, arrows standing in the ground
@@ -399,7 +442,7 @@ function shooter(d){const P=Z.P,ride=Z.mode!=='camp',V=ride?165:0;G.scr=V;if(!ri
   if(ride){if(Math.random()<d*24)dust(P.x-24,P.y,13);if(!LQ&&Math.random()<d*13)clods(P.x-18,P.y-2,1,150,P.y)}else if(P.mv&&Math.random()<d*12)dust(P.x,P.y,10);
   if(P.fire>0){P.fire-=d;if(Math.random()<d*26)fx('fire',P.x+rand(-6,20),P.y-34,{r:10,l:.38,vy:-46,wd:.25})}if(P.hp===1&&!Z.over&&Math.floor(G.t*1.6)!==Math.floor((G.t-d)*1.6))snd('heart',.9,{gap:1,j:0})||tone(58,.18,'sine',.3,40);
   // the sword works by itself when somebody is close
-  P.sw=(P.sw||0)-d;if(P.sw<=0&&!Z.over){const N=Z.E.filter(e=>!e.dead&&!e.safe&&e.type!=='boss'&&e.x<W&&Math.hypot(e.x-P.x-(ride?14:0),(e.y-P.y)*1.25)<62);if(N.length){P.sw=[1.3,1.7,2.2][G.lv];const D=ride?1:N[0].x<P.x?-1:1;fx('arc',P.x+D*6,P.y-24,{r:58,l:.2,d:D});swoosh();if(!ride)P.dir=D;for(const e of N)hurt(e,4)}}
+  P.sw=(P.sw||0)-d;if(P.sw<=0&&!Z.over){const N=Z.E.filter(e=>!e.dead&&!e.safe&&e.type!=='boss'&&e.x<W&&Math.hypot(e.x-P.x-(ride?14:0),(e.y-P.y)*1.25)<62);if(N.length){P.sw=[1.3,1.7,2.2][G.lv]*(PK.s?.75:1);const D=ride?1:N[0].x<P.x?-1:1;fx('arc',P.x+D*6,P.y-24,{r:58,l:.2,d:D});swoosh();if(!ride)P.dir=D;for(const e of N)hurt(e,4)}}
   P.cd-=d;if(P.cd<=0&&!Z.over){const x=P.x+(ride?18:0),y=P.y-34*sz(P.y),t=aim(x,y,!ride);if(ride||t){const a=t?lead(t,x,y):0,n=[1,1,2,3,5][G.pow-1],D=G.pow>=4?1.4:1;if(!ride)P.dir=Math.cos(a)<0?-1:1;for(let i=0;i<n;i++)shot(x,y+(n===2?(i-.5)*9:0),a+(n>2?(i-(n-1)/2)*.13:0),D,{T:far(t,x,y),hot:G.pow>=4,pierce:G.pow>=4?1:0,fire:P.fire>0&&i===(n>>1)});bow();P.cd=[.32,.23,.25,.25,.23][G.pow-1]}else P.cd=.08}
   // allies
   Z.A.forEach((a,i)=>{const [ox,oy]=[[-52,-42],[-54,42],[-90,2]][i];a.cd-=d;if(a.dash>0){a.dash-=d;a.x+=430*d;for(const e of Z.E)if(!a.hit.has(e)&&Math.hypot(e.x-a.x,e.y-a.y)<34){a.hit.add(e);hurt(e,3)}if(a.dash<=0)a.x=-40}else{a.x+=(P.x+ox-a.x)*Math.min(1,d*4);a.y+=(cl(P.y+oy,top(),H-20)-a.y)*Math.min(1,d*4);if(a.cd<=0){const t=aim(a.x,a.y-26,!ride);if(a.k==='kip'){if(t)shot(a.x+10,a.y-28,lead(t,a.x+10,a.y-28),1,{T:far(t,a.x,a.y-28)});a.cd=.7}else if(t&&Math.abs(t.y-a.y)<46&&a.x>0){a.dash=.8;a.hit=new Set();a.cd=2.6}}}});
@@ -438,12 +481,12 @@ const PAL={day:{s:[255,253,250],m:[255,250,238],g:[255,252,240],h:[232,228,214],
 const mixP=(a,b,u)=>{const o={};for(const k in a)o[k]=Array.isArray(a[k])?a[k].map((v,i)=>v+(b[k][i]-v)*u):a[k]+(b[k]-a[k])*u;return o};
 function daylight(){if(Z.mode!=='ride')return PAL[Z.mode];if(!Z.ends)return mixP(PAL.day,PAL.gold,cl(G.t/50,0,1));const p=G.t/15,i=p|0,u=cl((p-i-.55)/.45,0,1);return mixP(PAL[DAYS[i%6]],PAL[DAYS[(i+1)%6]],u*u*(3-2*u))}
 function land(p){const y0=hy(),m=pic('pano');c.fillStyle='#8a7c3a';c.fillRect(-9,-9,W+18,H+18);if(m){const k=y0/470,w=m.naturalWidth*k,x=(Z.sx*.05)%(w*2);for(let i=0;i<3;i++){const X=i*w-x;if(X>W||X+w<0)continue;c.save();if(i%2){c.translate(X+w,0);c.scale(-1,1)}else c.translate(X,0);c.drawImage(m,0,212,m.naturalWidth,470,0,0,w+.6,y0);c.restore()}}
-  if(!calm&&!LQ){for(let i=0;i<3;i++){const x=((i*190+90-Z.sx*.05)%(W+160)+W+160)%(W+160)-80;for(let j=0;j<6;j++){const u=(j/6+G.clock*.045)%1,r=11+u*38;c.globalAlpha=.6*(1-u)*Math.min(1,u*8);c.drawImage(cloud('#2a2220',i+j),x+u*u*52-r,y0-8-u*100-r,r*2,r*2)}flame(x,y0+2,.42,i*3)}c.globalAlpha=1;
+  if(!calm&&!LQ&&!Z.quiet){for(let i=0;i<3;i++){const x=((i*190+90-Z.sx*.05)%(W+160)+W+160)%(W+160)-80;for(let j=0;j<6;j++){const u=(j/6+G.clock*.045)%1,r=11+u*38;c.globalAlpha=.6*(1-u)*Math.min(1,u*8);c.drawImage(cloud('#2a2220',i+j),x+u*u*52-r,y0-8-u*100-r,r*2,r*2)}flame(x,y0+2,.42,i*3)}c.globalAlpha=1;
    const v=(G.clock%4.2)/1.7;if(v<1.25){c.strokeStyle='#150c08';c.lineWidth=1.6;c.beginPath();for(let i=0;i<14;i++){const u=v-(i%5)*.045;if(u<0||u>1)continue;const x=-20+u*(W+60)-i*9,q=(u-.5)*2,y=y0*.18+q*q*y0*.72+(i%4)*7;c.moveTo(x-9,y-q*9);c.lineTo(x,y)}c.stroke()}}
   ground=ground||makeGround();if(ground){const {k,w,h,q}=ground;for(let y=0;y<h;y+=9){const s=sz(y0+y),W2=W/s,o=((Z.sx-200/s)%(w*2)+w*2)%(w*2);const a=Math.min(W2,w*2-o);c.drawImage(k,o*q,y*q,a*q,9*q,0,y0+y,a*s,9.5);if(a<W2)c.drawImage(k,0,y*q,(W2-a)*q,9*q,a*s-.5,y0+y,(W2-a)*s+1,9.5)}}
   // far things fade into the haze
   const hz=p.h.map(v=>v|0).join();c.fillStyle=grad(y0-46,y0+92,`rgba(${hz},0)`,`rgba(${hz},${p.ha})`,`rgba(${hz},${p.ha*.38})`,`rgba(${hz},0)`);c.fillRect(-9,y0-46,W+18,138);
-  for(let i=0;i<(LQ?4:9);i++){const w=W+80,x=((i*53+G.clock*(20+i%3*7))%w+w)%w-40;spr(['gc','kip','gc','frank'][i%4],x,y0+9+(i%3)*5,.4+(i%3)*.05,1,{flat:1,t:G.clock+i*.6,move:1})}}
+  if(!Z.quiet)for(let i=0;i<(LQ?4:9);i++){const w=W+80,x=((i*53+G.clock*(20+i%3*7))%w+w)%w-40;spr(['gc','kip','gc','frank'][i%4],x,y0+9+(i%3)*5,.4+(i%3)*.05,1,{flat:1,t:G.clock+i*.6,move:1})}}
 function dropCard(t){after(t,()=>{if(cards.length<CARDS.length)Z.K.push({k:'scroll',x:Z.mode==='camp'?rand(70,330):W-26,y:rand(top()+70,H-200),t:0})})}
 function scroll(x,y,s=1){c.save();c.translate(x,y);c.rotate(-.18);c.scale(s,s);c.fillStyle='#2a180e';c.fillRect(-14,-13,28,26);c.fillStyle='#f0dfb0';c.fillRect(-11,-11,22,22);c.fillStyle='#b01f13';for(let i=0;i<3;i++)c.fillRect(-7,-6+i*5,i===2?8:14,2);for(const e of[-13,9]){c.fillStyle='#2a180e';c.fillRect(-17,e-1,34,7);c.fillStyle='#d9b877';c.fillRect(-15,e,30,4)}c.restore()}
 function item(k,x,y,t){if(k==='scroll'){const b=Math.sin(t*5)*4;glow(x,y-18,54,'#fff0c0aa');scroll(x,y-18+b,1.15);return}const b=Math.sin(t*5)*4;glow(x,y-16,40,'#ffcf5c88');c.strokeStyle='#ffd76a';c.lineWidth=2.5;c.fillStyle='#0d0807b0';c.beginPath();c.arc(x,y-18+b,21,0,7);c.fill();c.stroke();const q=SP[k],s=32/Math.max(q[2],q[3])/q[5];spr(k,x,y-18+b+q[3]*q[5]*s/2,s,1,{flat:1})}
@@ -476,20 +519,20 @@ function drawShooter(){const P=Z.P,ride=Z.mode!=='camp',p=daylight(),nt=p.n;SH={
 const dragHero=(p,dx,dy,mouse)=>{const P=Z.P;if(mouse&&!ptr.on){P.tx=cl(p.x,24,W-24);P.ty=cl(p.y+16,top(),H-24)}else if(ptr.on){P.tx=cl(P.tx+dx*1.35,24,W-24);P.ty=cl(P.ty+dy*1.35,top(),H-24)}};
 
 /* --- II b: the strike inside the camp --- */
-ACT.camp={init(){arena('camp');if(G.heroAt){Z.P.x=Z.P.tx=G.heroAt.x;Z.P.y=Z.P.ty=G.heroAt.y}toast('დარტყმა!',1)},T:[22,26,30],
+ACT.camp={n:'ბანაკი',init(){arena('camp');if(PK.b||PK.s||PK.h)after(6.5,()=>talk('dav','გიორგი, შენი გაკვეთილი მახსოვს!'));if(G.heroAt){Z.P.x=Z.P.tx=G.heroAt.x;Z.P.y=Z.P.ty=G.heroAt.y}toast('დარტყმა!',1)},T:[22,26,30],
  spawn(d){Z.next-=d;const T=this.T[G.lv];if(G.t<T-1&&Z.next<=0&&Z.E.length<[7,10,13][G.lv]){const a=rand(0,4)|0,x=a===0?-30:a===1?W+30:rand(40,W-40),y=a===2?96:a===3?H+30:rand(130,H-40);foe(pickOne(G.t<7?['spear','spear','lancer']:['spear','lancer','archer','lancer','heavy']),x,y,{});Z.next=[1.15,.8,.62][G.lv]*(1-.35*G.t/T)}},
  up(d){music(d,.135,true);shooter(d);if(!G.run)return;const T=this.T[G.lv];setHud(Z.P.hp,Z.max,G.t/T);if(G.t>=T&&!Z.over){Z.over=1;Z.E.forEach(e=>{puff(e.x,mid(e),10)});Z.E=[];Z.B=[];toast('გაარღვიე!',1);horn();cheer();done(1.4)}},draw:drawShooter,drag:dragHero};
 
 /* --- III: the charge --- */
 const EV=[[0,()=>toast('შეტევა!',1)],[13,()=>stampede(1)],[19,()=>foe('ban',W+50,H*.6,{})],[25,()=>rain([8,12,16][G.lv])],[33,wall],[36.5,motoRun],[41,()=>stampede(2)],[48,()=>foe('ban',W+50,H*.5,{})],[52,()=>rain([10,14,20][G.lv])],[57,()=>stampede(2)]];
-ACT.ride={cap:'4',n:'შეტევა',hint:'გადაასრიალე თითი. ისრები თავისით მიფრინავს',T:64,
+ACT.ride={cap:'5',n:'შეტევა',hint:'გადაასრიალე თითი. ისრები თავისით მიფრინავს',T:64,
  init(){arena('ride')},
  spawn(d){while(Z.ev<EV.length&&G.t>=EV[Z.ev][0])EV[Z.ev++][1]();Z.next-=d;if(G.t<this.T-3&&Z.next<=0&&Z.E.length<16){const t=G.t,y=rand(top(),H-30),k=t<9?['lancer','lancer','spear']:t<24?['lancer','spear','archer','lancer']:t<40?['lancer','archer','scout','spear','heavy']:['lancer','scout','archer','heavy','lancer'];const n=pickOne(k);if(n==='lancer'&&Math.random()<.45){const y2=cl(y,top()+30,H-60);for(let i=0;i<3;i++)foe('lancer',W+40+Math.abs(i-1)*30,y2+(i-1)*34)}else if(n==='scout'&&Z.E.filter(e=>e.type==='scout').length>1)foe('lancer',W+40,y);else foe(n,W+40,y);Z.next=[1.2,.82,.62][G.lv]*(1-.38*t/this.T)}},
  up(d){music(d,.125,true);shooter(d);if(!G.run)return;setHud(Z.P.hp,Z.max,G.t/this.T);if(G.t>=this.T&&!Z.over){Z.over=1;Z.E.forEach(e=>puff(e.x,mid(e),12));Z.E=[];Z.B=[];Z.R=[];Z.LN=[];Z.Q=[];G.score+=500;if(!Z.w)award('clean');G.stop=.35;for(let i=0;i<5;i++)boom(rand(230,380),rand(top(),H-60),70);toast('ხაზი გაარღვიე!',1);horn();cheer(1);done(1.9)}},
  draw:drawShooter,drag:dragHero,space:blow};
 
 /* --- IV: Ilghazi --- */
-ACT.boss={cap:'5',n:'ილღაზი',hint:'საყვირი დემეტრეს უხმობს. დროულად ჩაბერე!',
+ACT.boss={cap:'7',n:'ილღაზი',hint:'საყვირი დემეტრეს უხმობს. დროულად ჩაბერე!',
  init(){arena('boss');G.pow=Math.max(2,G.pow);const hp=Math.round([130,205,310][G.lv]*(1-.13*Math.min(3,G.help)));foe('boss',W+70,H*.6,{hp,max:hp,st:'in',cd:1.2,n:0});Z.horn=Math.max(Z.horn,30)},
  spawn(){},
  up(d){music(d,.112,true);const b=Z.E.find(e=>e.type==='boss')||Z.bossE;shooter(d);if(!G.run)return;setHud(Z.P.hp,Z.max,Z.over?0:(b?b.hp/b.max:0))},draw:drawShooter,drag:dragHero,space:blow};
@@ -507,7 +550,7 @@ function boss(e,d){Z.bossE=e;const P=Z.P,rage=e.hp<e.max*.45,f=(rage?.72:1)*[1.2
 function bossDown(e){e.dead=0;e.safe=1;e.hp=0;e.st='stand';Z.over=1;Z.B=[];Z.R=[];Z.LN=[];Z.Q=[];G.stop=.5;G.shake=.8;G.flash=.12;puff(e.x,mid(e),40,'#ffd76a',220);for(let i=0;i<4;i++)boom(e.x+rand(-30,30),mid(e)+rand(-30,30),80);toast('ხმლები იშიშვლეთ!',1);talk('ilg','მოდი, მეფეო! ერთი ერთზე!');horn();for(const q of Z.E)if(q!==e){q.d=1;q.v=-240;q.type='lancer'}done(2.6)}
 
 const DIR=[[1,0],[0,1],[-1,0],[0,-1]];
-ACT.duel={cap:'6',n:'ორთაბრძოლა',hint:'საითაც ისარია, თითი სწრაფად იქით გაუსვი',
+ACT.duel={cap:'8',n:'ორთაბრძოლა',hint:'საითაც ისარია, თითი სწრაფად იქით გაუსვი',
  init(){const hp=[6,5,4][G.lv]+Math.min(2,G.help);G.du={k:0,n:[8,10,12][G.lv],hp,max:hp,st:'wait',t:1.1,T:1,dir:0,bad:0,ox:0,oy:0,z:0,lock:true,sx:0,sy:0,ax:0}},
  up(d){music(d,.118,true);const D=G.du;setHud(D.hp,D.max,D.k/D.n);D.ox*=1-Math.min(1,d*7);D.oy*=1-Math.min(1,d*7);D.z=Math.max(0,D.z-d*1.6);
   {const w=[[.6,'dav','აქ მთავრდება, ილღაზი.'],[8.5,'ilg','კარგად იბრძვი, მეფეო...']][G.tl];if(w&&G.t>w[0]){G.tl++;talk(w[1],w[2])}}
@@ -548,7 +591,7 @@ function doli(x,y,b,s){const r=80,e=.36,h=92;c.save();c.translate(x,y+b*5);c.fil
   const g=c.createLinearGradient(-r,0,r,0);g.addColorStop(0,'#34170c');g.addColorStop(.32,'#b0592d');g.addColorStop(.62,'#8a3f20');g.addColorStop(1,'#260f08');c.fillStyle=g;c.beginPath();c.ellipse(0,0,r,r*e,0,3.1416,0);c.lineTo(r*.86,h);c.lineTo(-r*.86,h);c.fill();
   c.strokeStyle='#ecdcb4';c.lineWidth=3;c.lineJoin='round';c.beginPath();for(let i=0;i<=12;i++){const u=i/12*2-1,q=i%2;c.lineTo(u*r*(q?.9:1),q?h*.86:Math.sqrt(1-u*u)*r*e+3)}c.stroke();
   c.fillStyle='#4a2111';c.beginPath();c.ellipse(0,0,r+3,(r+3)*e,0,0,7);c.fill();const k=c.createRadialGradient(-14,-6,4,0,0,r);k.addColorStop(0,'#fff6df');k.addColorStop(.6,'#ecd3a4');k.addColorStop(1,'#bd9158');c.save();c.scale(1,e);c.fillStyle=k;c.beginPath();c.arc(0,b*12,r-5,0,7);c.fill();c.lineWidth=9;c.strokeStyle=DC[s]+(b>.12?'ff':'a0');c.beginPath();c.arc(0,b*12,s?r-14:30,0,7);c.stroke();c.restore();c.restore()}
-ACT.drum={cap:'3',n:'დოლი',hint:'ნიშანი დოლზე რომ დაეცემა, დაჰკარი: მარცხნივ ბუმ, მარჯვნივ ტაკ',lose:'მოუსმინე რიტმს და ნუ აჩქარდები.',
+ACT.drum={cap:'4',n:'დოლი',hint:'ნიშანი დოლზე რომ დაეცემა, დაჰკარი: მარცხნივ ბუმ, მარჯვნივ ტაკ',lose:'მოუსმინე რიტმს და ნუ აჩქარდები.',
  init(){arena('ride');const e=[.28,.235,.2][G.lv],N=[24,31,38][G.lv],q=G.dr={e,N,t0:2.8,L:[],n:-99,m:100,c:0,mc:0,ok:0,b:[0,0],v:[0,0],end:0,sp:-1};
   for(let b=0;b<N;b++){const u=b/N,big=b%8===7&&G.lv>0,P=b<4?0:big?5:Math.random()*Math.min([3,5,5][G.lv],2+u*5)|0;for(const [k,s] of BARS[P])for(const z of s===2?[0,1]:[s])q.L.push({t:q.t0+(b*5+k)*e,s:z,st:0})}q.T=q.t0+N*5*e},
  up(d){const q=G.dr,e=q.e,gw=[.2,.16,.135][G.lv];for(let i=0;i<2;i++){q.v[i]+=(-q.b[i]*620-q.v[i]*21)*d;q.b[i]+=q.v[i]*d}
@@ -578,7 +621,7 @@ const BW=20,BH=17,FX0=192,HILL=34,SG=520,FORT=[{h:[0,0,3,3,7,7,7,3,3,0],f:[5]},{
 const gY=()=>H*.8,PV=[62,-64],AL=64,R0=[PV[0]+AL*Math.cos(-1.2),PV[1]+AL*Math.sin(-1.2)];
 {const b=(base,dk,lt,win)=>(r,g)=>{r(0,0,20,17,'#2a2019');r(1,1,18,15,base);r(1,1,18,3,lt);r(1,13,18,3,dk);r(3,6,5,2,dk);r(12,9,4,2,dk);r(9,5,2,1.5,lt);if(win){r(7,3,6,10,'#17100c');r(8,4,4,8,'#ffb648')}};Object.assign(CHD,{k0:[20,17,b('#b9a57f','#957f5c','#d6c6a2')],k1:[20,17,b('#ad9871','#8b7451','#cbb98f')],k2:[20,17,b('#c3b08a','#9e8963','#e0d1ae')],kw:[20,17,b('#b9a57f','#957f5c','#d6c6a2',1)],kt:[20,17,r=>{r(0,0,20,17,'#20130b');r(1,1,18,4,'#8d5f35');r(1,6,18,4,'#7a4f2a');r(1,11,18,5,'#6a4323');r(3,2,8,1,'#b07d49');r(9,7,7,1,'#a06f3e')}]})}
 let sgAt=0;
-ACT.siege={cap:'7',n:'თბილისი',hint:'გასწიე თითი უკან და გაუშვი. ჩამოაგდე დროშები!',lose:'ამ კედელს თავიდან შეუტიე. ახლა ერთი ქვა მეტი გექნება.',
+ACT.siege={cap:'1',n:'თბილისი',hint:'გასწიე თითი უკან და გაუშვი. ჩამოაგდე დროშები!',lose:'ამ კედელს თავიდან შეუტიე. ახლა ერთი ქვა მეტი გექნება.',
  init(){const q=G.sg={st:!G.solo&&G.help?sgAt:0,n:0,C:[],F:[],s:null,a:.95,p:.55,aim:null,show:0,fire:0,arm:0,wind:0,wt:0,sl:1,sh:0,left:0,fires:[],down:0,over:0};q.fl=Array.from({length:LQ?26:60},()=>[rand(0,W),rand(0,1),rand(.5,1)]);this.wall()},
  wall(){const q=G.sg,s=q.st;let f=FORT[s];if(!f||G.solo&&s>2){const h=Array.from({length:10},()=>3+Math.random()*2|0),T=pickOne([[1,5,8],[0,4,8],[2,6,9]]);for(const t of T){const k=6+Math.random()*4|0;for(let i=-1;i<2;i++)if(h[t+i]!=null&&(i||1))h[t+i]=k-(i?Math.random()*2|0:0)}f={h,f:T}}
   q.C=f.h.map((n,x)=>Array.from({length:n},(_,i)=>{const wood=n>5&&i>=n-2,win=!wood&&n>5&&i===n-4&&x%2;return{k:wood?'kt':win?'kw':'k'+(x*7+i*5)%3,y:-HILL-(i+1)*BH,vy:0,hp:wood?1:[1,2,2][G.lv]}}));q.F=f.f.map(x=>({x,n:f.h[x],y:-HILL-f.h[x]*BH,d:0,r:0,vy:0}));
@@ -661,7 +704,7 @@ function part(i){if(PW[i])return PW[i];const [,a,b,h]=PB[i],[k,g]=cvs(a*2+12,h*2
   if(i===10){r(11,0,4.500,34,O);r(4,8,18,5,O);r(12,1,2.5,32,'#f0b84a');r(5,9,16,3,'#f0b84a');g.fillStyle=O;g.beginPath();g.arc(13,35,5,0,7);g.fill();g.fillStyle='#d99c34';g.beginPath();g.arc(13,35,3.6,0,7);g.fill()}
   return PW[i]=k}
 const bY=()=>H*.85;
-ACT.build={cap:'8',n:'გელათი',hint:'შეეხე და ქვა ჩამოვარდება. დაელოდე, სანამ შუაში მოვა',lose:'ოსტატებო, თავიდან! ახლა ერთი ცდა მეტი გაქვთ.',
+ACT.build={cap:'2',n:'გელათი',hint:'შეეხე და ქვა ჩამოვარდება. დაელოდე, სანამ შუაში მოვა',lose:'ოსტატებო, თავიდან! ახლა ერთი ცდა მეტი გაქვთ.',
  init(){const m=[5,4,3][G.lv]+Math.min(3,G.help);G.bd={i:0,P:[],h:0,hp:m,max:m,ph:0,x:200,cam:0,f:null,lost:null,wt:.5,pf:0,c:0,win:0,sq:0,last:null,sp:0}},
  amp(){const q=G.bd,w=PB[q.i][1];return Math.min(128,(W-w)/2+26+q.i*5)},w(){const q=G.bd;return[1.45,1.85,2.3][G.lv]+q.i*.05},
  // screen height of the part's lower edge while it hangs
@@ -701,7 +744,7 @@ ACT.build={cap:'8',n:'გელათი',hint:'შეეხე და ქვა
   if(q.hp===1&&!q.win)edge('255,30,10',.22+.12*Math.sin(G.clock*7))}};
 
 /* --- medals --- */
-const MD=[['win','პირველი გამარჯვება','მოიგე დიდგორის ბრძოლა','king'],['shadow','ჩრდილი','ბანაკში ისე შედი, რომ ვერავინ დაგინახოს','bush'],['clean','ხელუხლებელი','შეტევა დარტყმის გარეშე დაასრულე','shield'],['combo','ქარიშხალი','25 მტერი ზედიზედ დაამარცხე','quiver'],['duel','ხმლის ოსტატი','ორთაბრძოლა შეცდომის გარეშე მოიგე','ilg'],['quiz','ისტორიკოსი','სამივე კითხვას სწორად უპასუხე','flag'],['hard','აღმაშენებელი','მოიგე რთულ დონეზე','h0'],['wave','უკან არ იხევს','უსასრულოში მე-6 ტალღამდე მიაღწიე','heavy'],['moto','???','საიდუმლო მედალი. ლაშქრის აკრეფისას ეძებე','mo2'],['time','დროში მოგზაური','ენდუროთი სახლამდე მიდი','mo1'],['flip','სალტოს ოსტატი','ერთ გასვლაზე 3 სალტო გააკეთე','mo0'],['drum','მედოლე','დოლს 40-ჯერ ზედიზედ დაჰკარი დროულად','drum'],['siege','ციხის ამღები','თბილისი ისე აიღე, რომ 6 ქვა დაგრჩეს','rock'],['build','ოსტატი','გელათში 7 ნაწილი ზუსტად დადე','cart'],['cards','მემატიანე','თორმეტივე ბარათი შეაგროვე','horn'],['day7','ერთი კვირა','დღის გამოცანა 7 დღე ზედიზედ ითამაშე','fire'],['line','დროის ოსტატი','უსასრულო ხაზში 15 ამბავი სწორად დადე','tent'],['chal','მოწინააღმდეგე','მეგობრის ქულას აჯობე','frank']];
+const MD=[['win','პირველი გამარჯვება','მოიგე დიდგორის ბრძოლა','king'],['shadow','ჩრდილი','ბანაკში ისე შედი, რომ ვერავინ დაგინახოს','bush'],['clean','ხელუხლებელი','შეტევა დარტყმის გარეშე დაასრულე','shield'],['combo','ქარიშხალი','25 მტერი ზედიზედ დაამარცხე','quiver'],['duel','ხმლის ოსტატი','ორთაბრძოლა შეცდომის გარეშე მოიგე','ilg'],['quiz','ისტორიკოსი','სამივე კითხვას სწორად უპასუხე','flag'],['hard','აღმაშენებელი','მოიგე რთულ დონეზე','h0'],['wave','უკან არ იხევს','უსასრულოში მე-6 ტალღამდე მიაღწიე','heavy'],['moto','???','საიდუმლო მედალი. ლაშქრის აკრეფისას ეძებე','mo2'],['time','დროში მოგზაური','ენდუროთი სახლამდე მიდი','mo1'],['flip','სალტოს ოსტატი','ერთ გასვლაზე 3 სალტო გააკეთე','mo0'],['drum','მედოლე','დოლს 40-ჯერ ზედიზედ დაჰკარი დროულად','drum'],['siege','ციხის ამღები','თბილისი ისე აიღე, რომ 6 ქვა დაგრჩეს','rock'],['build','ოსტატი','გელათში 7 ნაწილი ზუსტად დადე','cart'],['cards','მემატიანე','თორმეტივე ბარათი შეაგროვე','horn'],['day7','ერთი კვირა','დღის გამოცანა 7 დღე ზედიზედ ითამაშე','fire'],['line','დროის ოსტატი','უსასრულო ხაზში 15 ამბავი სწორად დადე','tent'],['chal','მოწინააღმდეგე','მეგობრის ქულას აჯობე','frank'],['ch1','უფლისწული','პირველი თავი დაასრულე','boy'],['ch2','ახალი მეფე','მეორე თავი დაასრულე','white'],['flee','არავინ დარჩა','მთაში ყველა აიყვანე, ვინც გზაში შეგხვდა','kid'],['train','საუკეთესო მოსწავლე','სამივე გაკვეთილში 3 ვარსკვლავი მიიღე','boy2'],['read','24 ნიშანი','წიგნი შეცდომის გარეშე წაიკითხე','tea'],['raid','ღამის აჩრდილი','რაზმი ისე დააბრუნე, რომ ვერავინ დაგინახოს','gc'],['horse','რკინის უნაგირი','ერწუხში მხოლოდ ერთი ცხენი დაკარგე','boyh'],['lip','დავითის ჭკუა','ოთხივეჯერ დავითივით გადაწყვიტე','scout'],['wit','გამომძიებელი','ხუთივე მოწმე იცანი','old'],['count','მათემატიკოსი','დემეტრესთან სულ სწორი კარი აირჩიე','alan']];
 let mine=[];try{mine=JSON.parse(localStorage.getItem('didgori-md')||'[]').filter(x=>MD.some(m=>m[0]===x))}catch(e){}
 const mq=[];let mb=0;function award(id){if(mine.includes(id)||G.act==='cold')return;mine.push(id);try{localStorage.setItem('didgori-md',JSON.stringify(mine))}catch(e){}mq.push(id);if(!mb)banner()}
 const open3=()=>mine.includes('moto')||mine.includes('win')||mine.includes('time');
@@ -829,15 +872,252 @@ function rideEnd(win){const q=G.en,y=Math.min(NOW,q.year|0),t=Math.round(q.t),mm
   const pts=army(Math.min(60,Math.max(6,(y-1121)/15|0))),chl=chL('enduro',y);count('mini');const view=()=>{show(`<div class="sheet"><span class="big">${y}</span><p>${win?`სახლში ხარ! ${q.cont?'':`დრო: ${mm(t)}. `}სალტო: ${q.flips}.`:`დროში გაიჭედე! სახლამდე დარჩა: ${NOW-y} წელი. სალტო: ${q.flips}.`}</p><p class="hey">${rec?'ახალი რეკორდი!':win?tmB?`რეკორდი: ${mm(tmB)}`:'დრო მხოლოდ თავიდან დაწყებულ გზაზე ითვლება.':`რეკორდი: ${tmB?mm(tmB):yrB}`}</p>${chl}${at?more('k',at)+'<button class="opt" id="a">თავიდან დაწყება</button>':'<button class="go" id="a">კიდევ ერთხელ</button>'}${shB()}${armyB(pts)}<button class="txt" id="b">მთავარი გვერდი</button>${instB()}</div>`);armyGo(view);if(at)$('k').onclick=()=>cont('enduro');instGo();poster(String(y),win?q.cont?'ენდუროთი სახლში':`ენდუროთი სახლში. დრო: ${mm(t)}`:'ენდუროთი დროში');
   $('a').onclick=()=>{horn();fresh();play('enduro',true)};$('b').onclick=home;shGo(win&&q.cont?lang==='en'?`I rode an enduro bike from 1121 to ${NOW}! Can you do it too?`:`ენდუროთი 1121 წლიდან ${NOW}-მდე მივედი! შენც შეძლებ?`:lang==='en'?(win?`I rode an enduro bike from 1121 to ${NOW} in ${mm(t)}! Can you do it faster?`:`I left the year 1121 on an enduro bike and got stuck in ${y}. How far can you get?`):win?`ენდუროთი 1121 წლიდან ${NOW}-მდე ${mm(t)}-ში მივედი! შენ უფრო სწრაფად შეძლებ?`:`1121 წლიდან ენდუროთი გამოვიქეცი და ${y}-ში გავიჭედე. შენ სადამდე მიხვალ?`,link('c/',`enduro.${y}.${G.lv}`))};view()}
 
+/* ================= version 7: the prince and the king, seven more rounds ================= */
+Object.assign(SP,Object.fromEntries(Object.entries({boy:[2,2,84,120],boy2:[90,2,114,146],wom:[208,2,88,144],man:[300,2,100,150],old:[404,2,108,146],kid:[516,2,74,104],tea:[594,2,108,156],boyh:[706,2,155,137]}).map(([k,v])=>[k,[...v,'sprites4',.37]])));
+for(const k of['boy','boy2','wom','man','old','kid','tea'])FOOT.add(k);
+Object.assign(FX,{burn:[.45,.6,'e'],cave:[.5,.7,'s'],yard:[.45,.7],cas:[.4,.6,'e'],vil:[.35,.7],eq:[.3,.7,'d'],ert:[.5,.55,'d']});
+Object.assign(WHO,{boy:['დავითი','sprites4',46,31,24],tea:['გიორგი','sprites4',646,36,25],wom:['ქალი','sprites4',252,31,23],man:['გლეხი','sprites4',351,32,25],old:['მოხუცი','sprites4',456,36,25]});
+// what the prince learned helps the king later: b bow, s sword, h horse
+let PK=(()=>{try{return JSON.parse(localStorage.getItem('didgori-pk')||'{}')||{}}catch(e){return{}}})();
+const LL=L; // L is also the name of a list in some pictures
+const big=(t,x,y,s,col='#efe1bb',w=7)=>{c.font=`900 ${s}px Krt,serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=w;c.strokeStyle='#0d0807';c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y)};
+// ground seen from above that moves under us; o = how far we have come (negative: the other way)
+function turf(o){const m=pic('grass'),h=Math.ceil((W+18)*1.286),n=Math.floor(o/h);c.fillStyle='#7d7431';c.fillRect(-9,-9,W+18,H+18);if(!m)return;for(let i=-1;i*h<H+18;i++){const y=Math.round(i*h+o-n*h);if(y>H+9||y+h<-9)continue;c.save();if((i-n)&1){c.translate(0,y+h);c.scale(1,-1)}else c.translate(0,y);c.drawImage(m,-9,0,W+18,h+1);c.restore()}}
+const steer=(q,d,v=300)=>{const [ax,ay]=axis();if(ax||ay){q.tx=cl(q.x+ax*40,24,W-24);q.ty=cl(q.y+ay*40,q.y0,q.y1)}const mx=q.tx-q.x,my=q.ty-q.y,m=Math.hypot(mx,my),k=Math.min(m,v*d);if(m>.5){q.x+=mx/m*k;q.y+=my/m*k;if(Math.abs(mx)>2)q.d=mx>0?1:-1}};
+const pull=q=>(p,dx,dy,mouse)=>{const a=G[q];if(mouse&&!ptr.on){a.tx=cl(p.x,24,W-24);a.ty=cl(p.y,a.y0,a.y1)}else if(ptr.on){a.tx=cl(a.tx+dx*1.3,24,W-24);a.ty=cl(a.ty+dy*1.3,a.y0,a.y1)}};
+const bySort=L=>L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());
+const mist=(n,col,a,o=0)=>{if(!calm)for(let i=0;i<(LQ?2:n);i++){const x=((i*170+G.clock*(9+i*4))%(W+300))-150;c.globalAlpha=a;c.drawImage(cloud(col,i),x-150,((H*(.2+i*.21)+o)%(H+200))-90,300,110)}c.globalAlpha=1};
+
+/* --- 1080: out of the burning town, up into the mountains. People join the line behind the prince --- */
+ACT.flee={cap:'1',m:2,n:'მთაში!',hint:'გადაასრიალე თითი. ხალხი შეაგროვე და ჩირაღდნებს მოერიდე',lose:'ჩირაღდნებს შორიდან აუარე და მეტი ხალხი წაიყვანე.',T:[38,42,46],need:[5,8,11],
+ init(){const hp=[6,5,4][G.lv]+Math.min(2,G.help),q=G.fe={x:200,y:H*.62,tx:200,ty:H*.62,y0:H*.34,y1:H*.8,o:0,tr:[],F:[],N:[],E:[],D:[],hp,max:hp,inv:1,nn:.5,ne:4,nd:0,k:0,d:1,end:0,cave:-260};for(let i=0;i<10;i++)this.deco(rand(0,H))},
+ deco(y){G.fe.D.push({n:pickOne(['pine','pine','pine','bush','rock']),x:Math.random()<.5?rand(-8,38):rand(W-38,W+8),y,s:rand(1.1,1.5)})},
+ drag:pull('fe'),
+ up(d){const q=G.fe,T=this.T[G.lv],V=q.end>1?0:[72,86,98][G.lv];music(d,.15,G.t>4);q.inv-=d;if(!q.end)steer(q,d);q.o+=V*d;
+  for(const [t,w,l] of[[.5,'man','უფლისწულო, ქალაქი იწვის!'],[8,'wom','დაგველოდეთ!'],[T*.55,'old','ცოტაც! გამოქვაბული ვიცი!']])if(G.t>t&&G.t-d<=t)talk(w,l);
+  for(const L of[q.D,q.N,q.E])for(const e of L)e.y+=V*d;q.D=q.D.filter(e=>e.y<H+90);if((q.nd-=V*d)<0){q.nd=rand(26,60);this.deco(-10)}
+  // people who wait at the road
+  if(!q.end&&(q.nn-=d)<0&&G.t<T-5){q.nn=[1.35,1.2,1.1][G.lv];const n=Math.random()<.3?2:1,x=rand(50,W-50);for(let i=0;i<n;i++)q.N.push({n:pickOne(['wom','man','kid','old','kid','wom']),x:cl(x+i*28,40,W-40),y:-30-i*9,t:rand(0,5)})}
+  q.N=q.N.filter(e=>{if(Math.hypot(e.x-q.x,e.y-q.y)<44){q.F.push({n:e.n,p:rand(0,6)});q.k++;G.score+=60;good();ring(e.x,e.y-14,46);say(e.x,e.y-44,'+1','#ffe08a',22);buzz(10);return false}return e.y<H+30});
+  // riders with torches
+  if(!q.end&&(q.ne-=d)<0&&G.t<T-4&&q.E.length<3+G.lv){q.ne=[4,3.3,2.6][G.lv]*rand(.85,1.2);const s=Math.random()<.5?1:-1;q.E.push({x:s>0?-40:W+40,y:rand(20,H*.36),d:s,v:rand(58,84)*[.8,1,1.18][G.lv],r:[44,48,54][G.lv],t:0,c:0});if(q.E.length<3)snd('whinny',.3,{x:s>0?20:380,gap:3})}
+  q.E=q.E.filter(e=>{e.t+=d;e.c-=d;e.x+=e.d*e.v*d;if(e.x<34&&e.d<0||e.x>W-34&&e.d>0)e.d*=-1;const lx=e.x+e.d*14,ly=e.y-6;
+   if(q.inv<=0&&!q.end&&Math.hypot(q.x-lx,(q.y-10-ly)*1.15)<e.r-6){q.hp--;G.hits++;q.inv=1.6;G.shake=.35;G.flash=.25;buzz(70);bad();say(q.x,q.y-60,'!','#ff8a70',40)}
+   if(e.c<=0&&!q.end)for(let i=q.F.length;i--;){const f=q.F[i];if(f.x!=null&&f.y<H-6&&Math.hypot(f.x-lx,(f.y-10-ly)*1.15)<e.r-8){q.F.splice(i,1);e.c=.5;say(f.x,f.y-40,'ვაი!','#ff8a70',22);puff(f.x,f.y-12,12,'#cdb98a',120);thud(f.x,.4);break}}return e.y<H+60});
+  // the line follows the same path
+  q.tr.unshift([q.x,q.y,q.o]);let a=0,j=0,px=q.x,py=q.y;for(let i=0;i<q.tr.length&&j<q.F.length;i++){const x=q.tr[i][0],y=q.tr[i][1]+q.o-q.tr[i][2];a+=Math.hypot(x-px,y-py);px=x;py=y;while(j<q.F.length&&a>=26+(j>>1)*25){const f=q.F[j];f.tx=x+(j%2?12:-12);f.ty=y+(j%2?5:0);if(f.x==null){f.x=f.tx;f.y=f.ty}f.x+=(f.tx-f.x)*Math.min(1,d*9);f.y+=(f.ty-f.y)*Math.min(1,d*14);j++}if(y>H+90){q.tr.length=i+1;break}}
+  if(q.tr.length>1500)q.tr.length=1500;
+  setHud(q.hp,q.max,G.t/T);if(q.hp<=0)return lose();
+  if(G.t>T-3&&q.end<1&&q.cave<H*.2)q.cave=Math.max(q.cave,-120)+V*d;
+  if(q.cave>=H*.2&&!q.end){if(q.F.length<this.need[G.lv]-Math.min(4,G.help*2)){toast('ხალხი დაგრჩა!',1);return lose()}q.end=2;q.et=0;talk('old','აქ ვერ გვიპოვიან. შემოდით!');q.sv=q.F.length;q.E=[]}
+  if(q.end===2){q.et+=d;q.x+=(200-q.x)*Math.min(1,d*4);q.y+=(q.cave+46-q.y)*Math.min(1,d*3);if(q.et>.8&&q.F.length&&(q.ec=(q.ec||0)-d)<0){q.ec=.09;q.F.shift();G.score+=40;tone(392+q.sv*8-q.F.length*8,.1,'triangle',.08)}if(q.et>1.6&&!q.F.length&&!q.dn){q.dn=1;if(q.sv>=q.k*.75)G.bon++;toast('გადარჩა: '+q.sv,1);good();if(q.sv>=q.k)award('flee');done(1.7)}}},
+ draw(){const q=G.fe,T=this.T[G.lv],wm=cl(1-G.t/16,0,1);turf(q.o);SH={x:-.4,y:.3,a:.45};
+  // the first metres are still lit by the burning houses
+  if(q.o<520)for(let i=0;i<4;i++){const x=[36,364,84,318][i],y=H-26+(i>>1)*34+q.o;if(y<H+70){spr('cart',x,y,.9,i%2?-1:1,{flat:1});for(let j=0;j<3;j++)flame(x+(j-1)*16,y-10-(j===1?12:0),1.1,i*3+j)}}
+  const L=[];q.D.forEach(e=>L.push([e.y,()=>spr(e.n,e.x,e.y,e.s,1,{sw:SWAY[e.n]||0,ph:e.x})]));
+  if(q.cave>-200)L.push([q.cave,()=>{const y=q.cave;c.fillStyle='#2b2a35';c.beginPath();c.moveTo(-10,y+26);for(const [x,k] of[[0,-40],[40,-70],[86,-58],[128,-96],[200,-120],[266,-92],[318,-66],[366,-74],[410,-36],[410,26]])c.lineTo(x,y+k);c.fill();for(let i=0;i<9;i++)spr('rock',14+i*46,y+22-Math.sin(i*1.3)*16-((i>2&&i<6)?78:0),i%2?1.5:1.2,i%2?1:-1,{flat:1});c.fillStyle='#07050a';c.beginPath();c.ellipse(200,y+22,48,66,0,3.1416,0);c.fill();lamp(200,y-4,90,'#ffb46a',.9*flick())}]);
+  for(const e of q.N)L.push([e.y,()=>{const b=Math.abs(Math.sin(G.clock*5+e.t))*4;spr(e.n,e.x,e.y,.98,e.x<q.x?1:-1,{t:e.t});big('!',e.x,e.y-48-b,24,'#ffe08a',5);lamp(e.x,e.y-14,48,'#cfd8ff',.6)}]);
+  for(const f of q.F)if(f.x!=null&&f.y<H+40)L.push([f.y,()=>spr(f.n,f.x,f.y,.95,q.d,{t:G.t+f.p,move:1})]);
+  for(const e of q.E)L.push([e.y,()=>{const x=e.x+e.d*14,y=e.y-6;c.globalAlpha=.34;c.drawImage(soft('#ffb347'),x-e.r,y-e.r*.87,e.r*2,e.r*1.74);c.globalAlpha=1;c.strokeStyle='#ffd06a90';c.lineWidth=2;c.beginPath();c.ellipse(x,y,e.r,e.r*.87,0,0,7);c.stroke();spr('fc',e.x,e.y,1.05,e.d,{t:e.t,move:1});EM.push([e.x+e.d*18,e.y-34,.42,e.v]);lamp(x,y,e.r*1.35,'#ffc887',flick(e.v))}]);
+  L.push([q.y,()=>{lamp(q.x,q.y-16,92,'#ffd9a6',.9);if(q.inv>0&&(G.t*14|0)%2&&!q.end)return;if(q.end&&q.et>1.1)return;spr('boy',q.x,q.y,1.12,q.d,{t:G.t,move:1})}]);bySort(L);
+  mist(4,'#8f9ac0',.16,q.o*.4);drawFx(0);drawParts(0);PL=1;const u=G.t/T,mx=(a,b)=>a.map((v,i)=>v+(b[i]-v)*wm);
+  relight([[0,[86,98,168]],[.5,mx([88,100,166],[150,104,120])],[1,mx([84,92,152],[255,150,86])]],{v:.36,sx:-q.o});flames();if(wm>0){c.globalCompositeOperation='lighter';c.globalAlpha=.3*wm*flick();c.drawImage(soft('#ff6a24'),-150,H-190,700,380);c.globalAlpha=1;c.globalCompositeOperation='source-over'}drawFx(1);if(!calm)air(u>.5?'s':'e',H,G.clock);
+  if(!q.end)big(String(q.F.length),q.x,q.y-58,30,q.F.length>=this.need[G.lv]?'#ffd76a':'#efe1bb',6)}};
+
+/* --- the lessons: bow, sword, horse. Nobody can lose here; good work helps later in the battle --- */
+const LES=['მშვილდი','ხმალი','ცხენი'],bull=(x,y,r,k=1)=>{c.strokeStyle='#3a2114';c.lineWidth=r*.2;c.lineCap='round';c.beginPath();c.moveTo(x-r*.7,y+r*2);c.lineTo(x,y);c.lineTo(x+r*.7,y+r*2);c.stroke();for(const [q,l] of[[1.1,'#22100a'],[1,'#ecdcb4'],[.72,'#a81d1d'],[.46,'#ecdcb4'],[.22,'#a81d1d']]){c.fillStyle=l;c.beginPath();c.ellipse(x,y,r*q*k,r*q,0,0,7);c.fill()}};
+ACT.train={cap:'2',m:2,n:'ვარჯიში',hint:'მშვილდი, ხმალი, ცხენი. რასაც ისწავლი, ბრძოლაში გამოგადგება!',
+ init(){arena('ride');G.tn={k:-1,st:[0,0,0],w:.1};Z.D=[];Z.quiet=1},
+ part(){const q=G.tn;q.k++;q.w=0;if(q.k>2)return this.end();q.t=0;toast(LES[q.k],1);drum(.6);talk('tea',['შეეხე მიზანს. მოძრავს წინ დაუმიზნე!','დაიმახსოვრე და გაიმეორე!','შეეხე და გადაახტე!'][q.k]);
+  if(q.k===0)Object.assign(q,{n:0,p:0,A:[],a:null,tw:0});if(q.k===1)Object.assign(q,{r:0,err:0,s:'show',i:0,sq:this.seq(0),T:1.3,ax:-1,lk:1,ox:0});if(q.k===2)Object.assign(q,{z:0,vz:0,O:[],n:0,hit:0,sp:.9,V:[180,205,230][G.lv],h:0,run:0})},
+ seq(r){const L=[];let p=-1;for(let i=0;i<[[2,3,4],[3,4,5],[3,5,6]][G.lv][r];i++){let d;do d=Math.random()*4|0;while(d===p);p=d;L.push(d)}return L},
+ tgt(){const q=G.tn,i=q.n,e=[1.25,1,.85][G.lv],y=hy()+[86,70,60,96,44,70][i%6];return{x:200+(i?Math.sin(q.t*[0,1.1,1.5,1.9,1.3,2.2][i%6])*[0,90,110,120,130,120][i%6]:0),y,r:[44,40,34,32,25,28][i%6]*e}},
+ tap(p){const q=G.tn;if(q.w>0||q.k<0)return;if(q.k===0){if(q.a||q.tw>0||q.n>5)return;q.a={x:p.x,y:p.y,t:0};bow();buzz(10)}if(q.k===1){q.sx=p.x;q.sy=p.y;q.lk=0}if(q.k===2)this.jump()},
+ jump(){const q=G.tn;if(q.z<4){q.vz=430;q.z=4;swoosh();for(let i=0;i<4;i++)dust(96,q.gy||H*.74,14)}},
+ drag(p){const q=G.tn;if(q.k!==1||!ptr.on||q.lk||q.s!=='you')return;const x=p.x-q.sx,y=p.y-q.sy;if(Math.hypot(x,y)<40)return;q.lk=1;this.go(Math.abs(x)>Math.abs(y)?(x>0?0:2):(y>0?1:3))},
+ space(){const q=G.tn;if(q.k===0){const t=this.tgt();this.tap({x:t.x,y:t.y})}if(q.k===2&&q.w<=0)this.jump()},
+ go(k){const q=G.tn;if(k===q.sq[q.i]){q.i++;q.T=3;G.score+=40;clang();const [x,y]=DIR[k];fx('cut',200,H*.42,{an:Math.atan2(y,x)+rand(-.2,.2),r:230,l:.3,col:'#ffd76a'});sparks(200,H*.42,14,260);q.ox=14;kick(x*60,y*60,.15);if(q.i>=q.sq.length){q.r++;good();say(200,H*.26,'სწორია!','#ffe08a',28);q.s='wait';q.T=.8}}else{q.err++;nope();buzz(60);G.shake=.2;say(200,H*.26,'კიდევ ერთხელ','#ff8a70',26);q.s='wait';q.T=.8}},
+ up(d){const q=G.tn;music(d,.16,q.k===2);if(q.w>0&&(q.w-=d)<=0)return this.part();if(q.k<0||q.w>0)return;q.t+=d;q.tw=Math.max(0,(q.tw||0)-d);
+  if(q.k===0){const a=q.a;if(a&&(a.t+=d/.3)>=1){const t=this.tgt(),r=Math.hypot(a.x-t.x,a.y-t.y)/t.r;q.a=null;q.n++;q.tw=.55;if(r<1.05){const v=r<.3?3:r<.68?2:1;q.p+=v;G.score+=v*50;thud(a.x,.7);q.A=[(a.x-t.x),(a.y-t.y)];say(t.x,t.y-t.r-14,v===3?'შუაგულში!':v===2?'კარგია!':'+50',v===3?'#ffe08a':'#fff',v===3?28:22);if(v===3){good();ring(t.x,t.y,80)}}else{q.A=[];dust(a.x,a.y+10,14);nope()}q.fz=t}
+   if(q.n>5&&q.tw<=0){q.st[0]=q.p>=12?3:q.p>=8?2:q.p>=4?1:0;q.w=.9}setHud(0,0,q.n/18)}
+  if(q.k===1){q.ox=(q.ox||0)*(1-Math.min(1,d*8));q.T-=d;const [ax,ay]=axis(),kd=ax||ay?DIR.findIndex(v=>v[0]===(ax&&ay?0:ax)&&v[1]===ay):-1;if(kd>=0&&q.ax!==kd&&q.s==='you')this.go(kd);q.ax=kd;
+   if(q.T<=0){if(q.s==='show'){if(q.i<q.sq.length){tone([392,330,294,440][q.sq[q.i]],.22,'triangle',.12);q.i++;q.T=[.72,.6,.5][G.lv]}else{q.s='you';q.i=0;q.T=4;q.lk=1;toast('ახლა შენ!')}}else if(q.s==='you')this.go(-1);else if(q.r>2){q.st[1]=Math.max(1,3-q.err);if(q.err>4)q.st[1]=0;q.w=.9}else{if(q.err>5)q.r++;q.s='show';q.i=0;if(q.r!==q.rr){q.rr=q.r;q.sq=this.seq(Math.min(2,q.r))}q.T=.5}}setHud(0,0,(6+q.r*2)/18)}
+  if(q.k===2){const V=q.V+q.t*7;Z.sx+=V*d;G.scr=V;q.vz-=1050*d;q.z=Math.max(0,q.z+q.vz*d);if(q.z>0)q.la=1;else if(q.la){q.la=0;for(let i=0;i<5;i++)dust(96,H*.74,14);thud(96,.4)}if(q.z<=0&&Math.random()<d*18)dust(74,H*.74,12);q.h-=d;
+   if((q.sp-=d)<0&&q.n<11){q.n++;q.sp=rand(1.15,1.75)*180/V*1.15;q.O.push({x:W+50,n:pickOne(['rock','cart','bush'])})}
+   q.O=q.O.filter(o=>{o.x-=V*d*1.15;if(!o.h&&o.x<128&&o.x>66&&q.z<30&&q.h<=0){o.h=1;q.hit++;q.h=.8;bad();buzz(50);G.shake=.25;spill(o.x,H*.72,H*.75,['plank'],160,60);say(110,H*.5,'უი!','#ff8a70',26)}if(!o.h&&!o.ok&&o.x<60){o.ok=1;G.score+=60;tone(523,.08,'triangle',.08)}return o.x>-60});
+   if(q.n>10&&!q.O.length){q.st[2]=q.hit<2?3:q.hit<4?2:q.hit<7?1:0;q.w=.9}setHud(0,0,(12+q.n*.55)/18)}},
+ end(){const q=G.tn;G.run=false;G.toast=G.talk=null;const kk=['b','s','h'];q.st.forEach((s,i)=>{if(s>1)PK[kk[i]]=1;G.score+=s*100});try{localStorage.setItem('didgori-pk',JSON.stringify(PK))}catch(e){}if(q.st.every(s=>s===3))award('train');snd('win',.7);if(!G.solo)army(10);hud.hidden=true;
+  show(`<div class="sheet les"><h2>გაიზარდე!</h2>${q.st.map((s,i)=>`<div class="rw"><b>${LES[i]}</b><i>${'★'.repeat(s)+'☆'.repeat(3-s)}</i><small>${s>1?['დიდგორთან ორი ისრით დაიწყებ','ხმალი უფრო სწრაფად იმუშავებს','ერთი სიცოცხლე მეტი გექნება'][i]:'ორი ვარსკვლავი ძალას მოგცემს'}</small></div>`).join('')}<button class="go" id="a">გაგრძელება</button>${q.st.some(s=>s<2)?'<button class="txt" id="b">კიდევ ვივარჯიშო</button>':''}</div>`);
+  $('a').onclick=()=>{drum(.3);G.solo?soloEnd(true):next()};if($('b'))$('b').onclick=()=>{horn();play('train',true)}},
+ draw(){const q=G.tn,p=PAL.gold,k=Math.max(0,q.k),Y0=hy();SH={x:p.x*.7,y:p.y,a:p.a};land(p);const gy=H*.74;
+  if(k===0){const t=q.tw>0&&q.fz||this.tgt();if(q.n<6||q.tw>0){lamp(t.x,t.y,90,'#fff4d8',.7);bull(t.x,t.y,t.r);if(q.tw>0&&q.A.length)dart(t.x+q.A[0],t.y+q.A[1],-1.2,22,{noTip:1})}}
+  if(k===2){const L=q.O.map(o=>[gy+2,()=>spr(o.n,o.x,gy+4,1.35,1,{flat:0,a:o.h?.45:1})]);L.push([gy+3,()=>{if(q.h>0&&(G.t*14|0)%2)return;spr('boyh',96,gy,1.75,1,{t:q.z>3?0:G.t*1.3,move:q.z<=3,z:q.z,rot:q.z>3?cl(-q.vz*.0006,-.22,.22):0})}]);bySort(L)}
+  drawFx(0);drawParts(0);PL=1;relight([[0,p.s],[Y0/H,p.m],[Y0/H+.14,p.g],[1,p.g]],{cl:.3,sx:Z.sx,y0:Y0,v:.24});flames();sunGlow(p.lx,Y0*p.ly,p.sun);
+  if(k===0){c.fillStyle=grad(H*.72,H,'#0d080700','#0d0807b0');c.fillRect(-9,H*.72,W+18,H*.28+9);spr('tea',332,H*.95,2.1,-1);spr('boy2',86,H*.97,2.2,1);for(let i=0;i<6;i++)dart(160+i*18,H*.93,-1.57,26,{col:i<6-q.n?'#8a5c30':'#ffffff22',tip:i<6-q.n?'#f4f6f8':'#ffffff22',feather:i<6-q.n?'#e9dfc8':'#ffffff22'});
+   if(q.a){const u=q.a.t,x=200+(q.a.x-200)*u,y=H*.86+(q.a.y-H*.86)*u-Math.sin(u*3.14)*40;dart(x,y,Math.atan2(q.a.y-H*.86,q.a.x-200),34*(1-u*.55),{tail:'#fff3c466',tw:5})}}
+  if(k===1){const o=q.ox||0;spr('tea',286-o,H*.55,3.1,-1);spr('boy2',112+o,H*.55,3.2,1);const y=H*.74,n=q.sq.length,sh=q.s==='show'?q.i-1:-1;c.fillStyle='#0d0807c0';c.beginPath();c.arc(200,y,66,0,7);c.fill();c.lineWidth=8;c.strokeStyle=q.s==='you'?'#ffb13b':'#efe1bb40';c.beginPath();c.arc(200,y,66,-1.5708,-1.5708+6.283*(q.s==='you'?cl(q.T/4,0,1):1));c.stroke();
+   if(sh>=0&&q.T>.12){const [ax,ay]=DIR[q.sq[sh]];c.save();c.translate(200,y);c.rotate(Math.atan2(ay,ax));c.fillStyle='#dc2f1d';c.beginPath();c.moveTo(42,0);c.lineTo(4,-34);c.lineTo(4,-14);c.lineTo(-38,-14);c.lineTo(-38,14);c.lineTo(4,14);c.lineTo(4,34);c.closePath();c.fill();c.lineWidth=3;c.strokeStyle='#efe1bb';c.stroke();c.restore()}else if(q.s==='you')big('?',200,y+18,56,'#ffcf7a');
+   for(let i=0;i<n;i++){c.fillStyle='#0d0807';c.beginPath();c.arc(200+(i-(n-1)/2)*24,y+92,9,0,7);c.fill();c.fillStyle=q.s==='you'&&i<q.i?'#ffb13b':q.s==='show'&&i<q.i?'#dc2f1d':'#efe1bb55';c.beginPath();c.arc(200+(i-(n-1)/2)*24,y+92,6,0,7);c.fill()}}
+  drawFx(1)}};
+
+/* --- books: old Georgian letters. 24 letters, 24 marks at the end of the book --- */
+const RW=[['დავით','შენი სახელი'],['წიგნი','ის, რაც გიყვარს'],['დედა','პირველი სიტყვა'],['მეფე','ის, ვინც გახდები'],['გელათი','რასაც ააშენებ']],AS=ch=>String.fromCharCode(ch.charCodeAt(0)-0x10D0+0x10A0),LAT={ა:'a',ბ:'b',გ:'g',დ:'d',ე:'e',ვ:'v',ზ:'z',თ:'t',ი:'i',კ:"k'",ლ:'l',მ:'m',ნ:'n',ო:'o',პ:"p'",ჟ:'zh',რ:'r',ს:'s',ტ:"t'",უ:'u',ფ:'p',ქ:'k',ღ:'gh',ყ:"q'",შ:'sh',ჩ:'ch',ც:'ts',ძ:'dz',წ:"ts'",ჭ:"ch'",ხ:'kh',ჯ:'j',ჰ:'h'},ABC=Object.keys(LAT);
+ACT.read={cap:'3',m:1,n:'წიგნი',hint:'ძველი ქართული ასოები. იპოვე იგივე ასო დღევანდელი დამწერლობით, სანამ სანთელი დაიწვება',lose:'სანთელი დაიწვა. ახლა უფრო გრძელი სანთელი გაქვს!',
+ init(){const T=[75,56,42][G.lv]+Math.min(3,G.help)*12;G.rd={w:0,i:0,k:0,T,c:T,o:[],bad:0,wt:.3,sh:0,ok:-1,no:-1,last:0,seen:{}};this.ask()},
+ ask(){const q=G.rd;q.ok=q.no=-1;if(q.w>=RW.length){q.last=1;q.o=['დიდგორი','დედოფალი','დარიალი'].sort(()=>Math.random()-.5);return}const a=RW[q.w][0][q.i],n=G.lv?4:3,L=[a];while(L.length<n){const b=pickOne(ABC);if(!L.includes(b))L.push(b)}q.o=L.sort(()=>Math.random()-.5)},
+ box(j){const q=G.rd,n=q.o.length;if(q.last)return[40,H*.62+j*H*.112,320,H*.095];const w=n===3?106:158,h=n===3?H*.17:H*.125;return n===3?[29+j*118,H*.68,w,h]:[34+(j%2)*174,H*.645+(j>>1)*H*.145,w,h]},
+ tap(p){const q=G.rd;if(q.wt>0)return;q.o.forEach((_,j)=>{const [x,y,w,h]=this.box(j);if(p.x>x&&p.x<x+w&&p.y>y&&p.y<y+h)this.pick(j)})},
+ key(k){const j=+k-1;if(j>=0&&j<G.rd.o.length&&G.rd.wt<=0)this.pick(j)},
+ pick(j){const q=G.rd,right=q.last?'დიდგორი':RW[q.w][0][q.i],[x,y,w,h]=this.box(j);if(q.o[j]!==right){q.no=j;q.bad++;q.c-=q.last?2:3;q.sh=.3;nope();buzz(50);say(x+w/2,y,q.last?'არა':'-3','#ff8a70',24);return}
+  q.ok=j;buzz(10);snd('page',.35,{gap:.1});tone(392+q.k*14,.14,'triangle',.12);puff(x+w/2,y+h/2,12,'#ffd76a',120);
+  if(q.last){q.wt=9;G.score+=300+Math.round(q.c)*10;if(!q.bad)award('read');if(q.bad<3)G.bon++;toast('შენ უკვე კითხულობ!',1);horn();return done(2.2)}
+  q.k++;G.score+=50;q.i++;q.wt=.28;if(q.i>=RW[q.w][0].length){q.i=0;q.wt=1.35;q.sw=q.w;q.w++;good();G.score+=100}},
+ up(d){const q=G.rd;q.sh-=d;if(q.wt>0){if((q.wt-=d)<=0){q.sw=null;this.ask()}}else q.c-=d;setHud(0,0,q.k/24);if(q.c<8&&Math.floor(q.c*2)!==Math.floor((q.c+d)*2))tone(700,.04,'square',.03);if(q.c<=0)return lose()},
+ draw(){const q=G.rd;still('monk',H,G.clock*.4);c.fillStyle='#0d0807a8';c.fillRect(-9,-9,W+18,H+18);if(!G.run&&!G.t)return;const w=q.sw!=null?RW[q.sw]:RW[Math.min(q.w,4)],X=Math.sin(G.clock*60)*(q.sh>0?6:0),y0=H*.125,h=H*.42,u=q.c/q.T,f=flick();
+  c.globalCompositeOperation='lighter';c.globalAlpha=.55*f*(.35+.65*u);c.drawImage(soft('#ff9a3c'),40,y0-90,520,h+230);c.globalAlpha=1;c.globalCompositeOperation='source-over';
+  // the open page
+  c.save();c.translate(X,0);c.fillStyle='#2a140b';c.fillRect(18,y0-8,310,h+16);c.fillStyle=grad(y0,y0+h,'#f3e3b8','#d9bd85');c.fillRect(26,y0,294,h);c.fillStyle='#a8764422';c.fillRect(26,y0,8,h);c.strokeStyle='#8a5c3044';c.lineWidth=1;for(let i=1;i<9;i++){c.beginPath();c.moveTo(44,y0+h*i/9);c.lineTo(302,y0+h*i/9);c.stroke()}
+  const word=q.last?'დიდგორი':w[0],n=word.length,s=Math.min(58,250/n*1.12),at=q.sw!=null?99:q.last?-1:q.i;c.textAlign='center';for(let i=0;i<n;i++){const x=173+(i-(n-1)/2)*Math.min(56,262/n),on=i===at;if(on){c.fillStyle='#b01f1322';c.fillRect(x-24,y0+h*.12,48,h*.33);c.fillStyle='#b01f13';c.fillRect(x-20,y0+h*.46,40,4)}c.font=`900 ${s}px Krt,serif`;c.fillStyle=on?'#a01810':'#3a2010';c.fillText(AS(word[i]),x,y0+h*.36);if(!q.last&&i<at){c.font=`900 ${s*.6}px Krt,serif`;c.fillStyle='#7d4a22';c.fillText(word[i],x,y0+h*.58);if(lang==='en'){c.font='700 14px Ubr,sans-serif';c.fillText(LAT[word[i]],x,y0+h*.645)}}}
+  c.font='700 17px Ubr,sans-serif';c.fillStyle='#5a3216';c.fillText(L(q.last?'რომელი სიტყვაა?':q.sw!=null?w[1]:'რომელი ასოა?'),173,y0+h*.75,270);
+  // a mark for every letter
+  for(let i=0;i<24;i++){const x=52+i%12*22,y=y0+h*.85+(i>11?18:0),on=i<q.k;c.strokeStyle=on?'#a01810':'#8a5c3055';c.lineWidth=on?3:1.5;c.beginPath();c.moveTo(x-5,y);c.lineTo(x+5,y);c.moveTo(x,y-6);c.lineTo(x,y+6);c.stroke()}c.restore();
+  // the candle is the clock
+  const ch=(h-30)*u+8,cy=y0+h;c.fillStyle='#3a2114';c.fillRect(342,cy-4,44,10);c.fillStyle='#20120b';c.fillRect(350,cy-ch-1,28,ch);c.fillStyle='#f0dfb0';c.fillRect(352,cy-ch,24,ch-4);c.fillStyle='#ffffff50';c.fillRect(354,cy-ch,6,ch-4);c.fillStyle='#20120b';c.fillRect(363,cy-ch-8,2.5,9);EM.push([364,cy-ch-6,.62,2]);flames();
+  q.o.forEach((o,j)=>{const [x,y,w,h]=this.box(j),g=q.ok===j,b=q.no===j;c.fillStyle='#0d0807';c.fillRect(x-3,y-3,w+6,h+6);c.fillStyle=g?'#2f7a4a':b?'#7d1a10':'#efe1bb';c.fillRect(x,y,w,h);c.fillStyle='#ffffff30';c.fillRect(x,y,w,5);c.fillStyle=g||b?'#fff':'#2a140b';c.textAlign='center';if(q.last){c.font='900 34px Krt,serif';c.fillText(o,x+w/2,y+h/2+11,w-20);if(lang==='en'){c.font='700 14px Ubr,sans-serif';c.fillText({დიდგორი:'Didgori',დედოფალი:'dedopali',დარიალი:'Dariali'}[o],x+w/2,y+h-7)}}else{c.font=`900 ${Math.min(56,h*.6)}px Krt,serif`;c.fillText(o,x+w/2,y+h*(lang==='en'?.56:.66));if(lang==='en'){c.font='700 18px Ubr,sans-serif';c.fillText(LAT[o],x+w/2,y+h*.86)}}});
+  drawFx();if(u<.2)edge('255,60,10',.25+.15*Math.sin(G.clock*8))}};
+
+/* --- night raids: draw the way with a finger, strike the tents, come back to the forest --- */
+const hut=(x,y,s,on)=>{c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#150c0a';c.fillRect(-17,-19,34,21);c.beginPath();c.moveTo(-22,-18);c.lineTo(0,-36);c.lineTo(22,-18);c.fill();c.fillStyle=on?'#6b4a34':'#33283a';c.fillRect(-15,-17,30,17);c.fillStyle=on?'#8a3f20':'#2a2030';c.beginPath();c.moveTo(-18,-18);c.lineTo(0,-32);c.lineTo(18,-18);c.fill();c.fillStyle=on?'#ffcf6a':'#0d0807';c.fillRect(-9,-12,7,8);c.fillRect(4,-12,6,12);c.restore();if(on){lamp(x,y-10*s,56*s,'#ffc988',.9);if(!LQ&&Math.random()<.06)fx('soft',x+8*s,y-34*s,{col:'#8a8494',r:7,l:1.6,vx:7,vy:-16,a:.4,g:1.5})}};
+ACT.raid={cap:'1',m:2,n:'ღამის რაზმი',hint:'დახაზე გზა: ტყიდან კარვებზე გადაიარე და ტყეში დაბრუნდი. ჩირაღდნებს მოერიდე!',lose:'დააკვირდი, სად დადიან გუშაგები, და მერე გაიქეცი.',N:[4,5,5],
+ init(){const hp=[6,5,4][G.lv]+Math.min(2,G.help);G.ra={k:0,hp,max:hp,inv:0,tr:0};this.lay()},
+ lay(){const q=G.ra,n=[2,3,3,4,4][q.k],g=[1,1,2,2,3][q.k]+(G.lv>1?1:0)-(G.help>1&&q.k>2?1:0),a=H*.3,b=H*.72;q.T=[];let s=0;while(q.T.length<n&&s++<300){const x=rand(56,W-56),y=rand(a,b);if(q.T.every(t=>Math.hypot(t.x-x,t.y-y)>92))q.T.push({x,y,b:0})}
+  q.E=Array.from({length:g},(_,i)=>{const v=i%2,y=a+(b-a)*(i+.5)/g+rand(-20,20),x=rand(80,W-80);return{ax:v?x:44,ay:v?a-6:y,bx:v?x:W-44,by:v?b+6:y+rand(-40,40),u:rand(0,1),d:1,v:[34,46,58][G.lv]*(1+.05*q.k),t:rand(0,5),r:[38,43,48][G.lv]}});
+  q.st='plan';q.P=[];q.ink=q.max2=H*1.35+n*150;q.b={x:200,y:H-40,d:1};q.go=0;q.tr=0;for(const e of q.E)this.walk(e,0)},
+ walk(e,d){const L=Math.hypot(e.bx-e.ax,e.by-e.ay)||1;e.t+=d;e.u+=e.d*e.v*d/L;if(e.u>1){e.u=1;e.d=-1}if(e.u<0){e.u=0;e.d=1}e.x=e.ax+(e.bx-e.ax)*e.u;e.y=e.ay+(e.by-e.ay)*e.u;const k=(e.bx-e.ax)*e.d;if(Math.abs(k)>10)e.f=k>0?1:-1},
+ tap(p){const q=G.ra;if(q.st!=='plan')return;q.P=[[q.b.x,q.b.y]];q.ink=q.max2;q.dr=1;this.drag(p)},
+ drag(p){const q=G.ra;if(q.st!=='plan'||!q.dr||!ptr.on)return;const l=q.P[q.P.length-1],x=cl(p.x,16,W-16),y=cl(p.y,H*.2,H-20),m=Math.hypot(x-l[0],y-l[1]);if(m<7)return;if(q.ink<=0)return;const k=Math.min(1,q.ink/m);q.P.push([l[0]+(x-l[0])*k,l[1]+(y-l[1])*k]);q.ink-=m*k},
+ space(){},key(){},
+ start(){const q=G.ra;q.dr=0;let L=0;for(let i=1;i<q.P.length;i++)L+=Math.hypot(q.P[i][0]-q.P[i-1][0],q.P[i][1]-q.P[i-1][1]);if(L<70){q.P=[];return}q.P.push([200,H-40]);q.S=[0];for(let i=1;i<q.P.length;i++)q.S.push(q.S[i-1]+Math.hypot(q.P[i][0]-q.P[i-1][0],q.P[i][1]-q.P[i-1][1]));q.st='run';q.go=0;q.tr++;swoosh();cheer(.45);snd('whinny',.4,{x:200,gap:2})},
+ at(s){const q=G.ra,S=q.S;s=cl(s,0,S[S.length-1]);let i=q.ci||1;if(S[i-1]>s)i=1;while(i<S.length-1&&S[i]<s)i++;const u=(s-S[i-1])/((S[i]-S[i-1])||1);return[q.P[i-1][0]+(q.P[i][0]-q.P[i-1][0])*u,q.P[i-1][1]+(q.P[i][1]-q.P[i-1][1])*u,q.P[i][0]-q.P[i-1][0]]},
+ up(d){const q=G.ra;music(d,q.st==='run'?.13:.3,q.st==='run');q.inv-=d;for(const e of q.E)this.walk(e,d);if(!q.hi&&G.t>.4){q.hi=1;talk('dav','ჩუმად. დავარტყათ და გავქრეთ!')}
+  if(q.st==='plan'&&q.dr&&!ptr.on)this.start();
+  if(q.st==='run'){q.go+=[270,285,300][G.lv]*d;const e=q.S[q.S.length-1],[x,y,dx]=this.at(q.go);q.b.x=x;q.b.y=y;if(Math.abs(dx)>.5)q.b.d=dx>0?1:-1;if(Math.random()<d*30)dust(x,y,12);
+   for(const t of q.T)if(!t.b&&Math.hypot(t.x-x,t.y-12-y)<36){t.b=G.t;G.score+=120;boom(t.x,t.y-18,46);say(t.x,t.y-60,'+120','#ffe08a',22);buzz(20)}
+   if(q.inv<=0)for(const g of q.E)if(Math.hypot(g.x-x,(g.y-8-y)*1.1)<g.r){q.hp--;G.hits++;q.inv=1.1;G.shake=.35;G.flash=.25;bad();buzz(70);say(x,y-50,'დაგინახეს!','#ff8a70',24);break}
+   if(q.hp<=0)return lose();
+   if(q.go>=e){if(q.T.every(t=>t.b)){q.st='won';q.w=1.5;q.k++;G.score+=q.tr===1?300:100;if(q.tr===1)G.one=(G.one||0)+1;toast(q.tr===1?'ერთი დარტყმით!':'სოფელი დაბრუნდა!',1);good();q.peo=[];for(let i=0;i<5;i++)q.peo.push({n:pickOne(['wom','man','kid','old']),u:-i*.12})}else{q.st='plan';q.P=[];q.ink=q.max2;q.b.x=200;q.b.y=H-40;toast('კარავი დარჩა!')}}}
+  if(q.st==='won'){for(const p of q.peo)p.u+=d*.75;if((q.w-=d)<0){if(q.k>=this.N[G.lv]){q.st='end';if(q.hp===q.max)award('raid');toast('ხალხი სახლში ბრუნდება!',1);horn();cheer(.7);return done(2)}this.lay()}}
+  setHud(q.hp,q.max,q.k/this.N[G.lv])},
+ draw(){const q=G.ra,N=this.N[G.lv];turf(0);SH={x:-.45,y:.28,a:.45};c.fillStyle=grad(0,H*.27,'#0f1020e8','#0f102099','#0f102000');c.fillRect(-9,-9,W+18,H*.27+9);
+  const hx=i=>200+(i-(N-1)/2)*Math.min(78,350/N),hyy=H*.205;for(let i=0;i<N;i++)hut(hx(i),hyy,1.15,i<q.k);
+  if(q.st==='won'||q.st==='end')for(const p of q.peo||[]){const u=cl(p.u,0,1);if(p.u>0&&p.u<1.05)spr(p.n,W+20+(hx(q.k-1)-W-20)*u,hyy+10-Math.sin(u*3.14)*26,.62,-1,{t:G.t+p.u,move:1})}
+  const L=[];for(let i=0;i<9;i++)L.push([H+6-(i%2)*20,()=>spr(i%3===1?'bush':'pine',i*50,H+8-(i%2)*20,1.25,1,{sw:.6,ph:i})]);
+  q.T.forEach((t,i)=>L.push([t.y,()=>{spr('tent',t.x,t.y,.92);if(t.b){const u=cl((G.t-t.b)*1.6,.2,1);for(let j=0;j<3;j++)flame(t.x+(j-1)*18,t.y-(j===1?30:12),(j===1?1.15:.85)*u,i*3+j)}else if(q.st==='plan'){c.strokeStyle=`rgba(255,210,90,${.5+.4*Math.sin(G.clock*5)})`;c.lineWidth=2.5;c.setLineDash([6,6]);c.beginPath();c.ellipse(t.x,t.y-4,40,15,0,0,7);c.stroke();c.setLineDash([])}lamp(t.x,t.y-16,58,'#cfd6ff',.45)}]));
+  for(const e of q.E)L.push([e.y,()=>{c.globalAlpha=.36;c.drawImage(soft('#ffb347'),e.x-e.r,e.y-8-e.r*.9,e.r*2,e.r*1.8);c.globalAlpha=1;c.strokeStyle='#ffd06a90';c.lineWidth=2;c.beginPath();c.ellipse(e.x,e.y-8,e.r,e.r*.9,0,0,7);c.stroke();spr('fs',e.x,e.y+4,1,e.f||1,{t:e.t,move:1});EM.push([e.x+(e.f||1)*13,e.y-34,.42,e.v]);lamp(e.x,e.y-8,e.r*1.4,'#ffc887',flick(e.v))}]);
+  if(q.st==='run'){for(let i=1;i<4;i++){const [x,y,dx]=this.at(q.go-i*24);L.push([y,()=>spr(['gc','alan','gc'][i-1],x,y,.95,dx<0?-1:1,{t:G.t+i,move:1})])}}
+  L.push([q.b.y+.5,()=>{lamp(q.b.x,q.b.y-14,80,'#dfe4ff',.75);if(q.inv>0&&(G.t*14|0)%2)return;if(q.st!=='run')for(const [x,y,n] of[[-34,6,'gc'],[34,7,'alan']])spr(n,q.b.x+x,q.b.y+y,.95,1,{t:G.t});spr('king',q.b.x,q.b.y,.98,q.b.d,{t:G.t,move:q.st==='run'})}]);
+  if(q.st==='plan'&&q.P.length>1){c.lineCap=c.lineJoin='round';for(const [w,k] of[[9,'#0d080788'],[4,'#ffd76a']]){c.strokeStyle=k;c.lineWidth=w;if(w<5)c.setLineDash([10,8]);c.beginPath();q.P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.setLineDash([])}}
+  bySort(L);mist(3,'#aab4d6',.13);drawFx(0);drawParts(0);PL=1;relight([[0,[92,102,172]],[.4,[98,112,184]],[1,[78,90,150]]],{cl:.3,v:.38});flames();drawFx(1);
+  if(q.st==='plan'){const u=q.ink/q.max2;c.fillStyle='#0d0807c0';c.fillRect(110,H-17,180,9);c.fillStyle=u>.25?'#ffd76a':'#ff5a30';c.fillRect(112,H-15,176*u,5);if(!q.dr&&!calm){const u=(G.clock*.55)%1,x=200+Math.sin(u*3.14)*90,y=H-60-Math.sin(u*3.14*.9)*150;c.globalAlpha=.75*Math.sin(u*3.14);c.fillStyle='#efe1bb';c.beginPath();c.arc(x,y,12,0,7);c.fill();c.globalAlpha=1}}}};
+
+/* --- Ertsukhi 1104: enemies on every side, four horses. Touch the place where the king should charge --- */
+let CROWD=null;
+ACT.ertsu={cap:'2',m:1,n:'ერწუხი',hint:'მტერი ყველა მხარესაა. შეეხე, საით გააჭენო! ოთხი ცხენი გაქვს',lose:'მეოთხე ცხენიც დაეცა. ნუ გაჩერდები, სულ იმოძრავე!',N:[38,52,68],
+ init(){G.er={x:200,y:H*.55,dx:1,dy:0,dl:0,cd:.4,hp:4,inv:1.6,E:[],B:[],LN:[],F:[],k:0,nx:.3,d:1,c:0,off:0,t:0}},
+ tap(p){const q=G.er;if(q.dl>0||q.cd>0||q.off>0||q.end)return;const x=p.x-q.x,y=p.y+14-q.y,m=Math.hypot(x,y)||1;q.dx=x/m;q.dy=y/m;q.dl=cl(m+46,90,230)/900;q.cut=0;if(Math.abs(x)>4)q.d=x>0?1:-1;swoosh();if(Math.random()<.25)cheer(.35);for(let i=0;i<4;i++)dust(q.x,q.y,15)},
+ key(k){const v={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]}[k],q=G.er;if(v)this.tap({x:q.x+v[0]*170,y:q.y-14+v[1]*170})},
+ space(){const q=G.er;let b=null,m=1e9;for(const e of q.E){const r=Math.hypot(e.x-q.x,e.y-q.y);if(r<m){m=r;b=e}}if(b)this.tap({x:b.x,y:b.y-14})},
+ kill(e){const q=G.er;e.dead=1;q.k++;q.c++;q.cut++;const p=20*Math.min(5,q.cut);G.score+=p;thud(e.x,.6);say(e.x,e.y-46,'+'+p,q.cut>2?'#ffb13b':'#fff',17+q.cut*2);puff(e.x,e.y-16,5,'#e9d9a6',130);clods(e.x,e.y-4,LQ?1:3,180,e.y);spill(e.x,e.y-18,e.y,LQ?['helm']:pickOne([['helm','lance'],['shield','helm'],['lance']]),170,0);fx('flash',e.x,e.y-16,{r:40,l:.14,col:'#fff0c0'});q.F.push({n:e.s,x:e.x,y:e.y,z:0,vx:q.dx*170,vy:0,vz:rand(260,340),r:0,vr:rand(4,7)*(q.dx<0?-1:1),d:e.d,l:1.4,b:0})},
+ wound(){const q=G.er;if(q.inv>0||q.dl>0||q.off>0||q.end)return;q.hp--;G.hits++;bad();buzz([60,30,120]);G.shake=.5;G.flash=.3;kick(rand(-1,1)*160,120,.4);snd('whinny',.8,{x:q.x});q.F.push({n:'h0',x:q.x,y:q.y,z:0,vx:q.d*60,vz:240,r:0,vr:q.d*2.6,d:q.d,l:1.7,b:0});for(let i=0;i<8;i++)dust(q.x+rand(-20,20),q.y,20);q.off=.75;q.inv=2.7;for(const e of q.E){const x=e.x-q.x,y=e.y-q.y,m=Math.hypot(x,y)||1;if(m<150){e.x+=x/m*(150-m);e.y+=y/m*(150-m);e.w=0}}if(q.hp<=0)return lose()},
+ up(d){const q=G.er,N=this.N[G.lv],lv=G.lv;music(d,.118,true);q.t+=d;q.inv-=d;q.cd-=d;if(!q.hi&&G.t>.5){q.hi=1;talk('mon','მეფეო, ალყაში ვართ!')}
+  if(q.off>0&&(q.off-=d)<=0){toast(['','მეოთხე ცხენი!','მესამე ცხენი!','მეორე ცხენი!'][q.hp],1);horn();ring(q.x,q.y-10,150,'#ffd76a',.6,10);if(q.hp===1)talk('dav','ცხენი მომიყვანეთ! ბრძოლა არ დამთავრებულა!')}
+  if(q.dl>0){const s=Math.min(d,q.dl)*900;q.dl-=d;const ox=q.x,oy=q.y;q.x=cl(q.x+q.dx*s,24,W-24);q.y=cl(q.y+q.dy*s,H*.17,H-24);if(Math.random()<.9)dust(q.x,q.y,13);
+   for(const e of q.E)if(!e.dead){const vx=q.x-ox,vy=q.y-oy,l=vx*vx+vy*vy||1,u=cl(((e.x-ox)*vx+(e.y-oy)*vy)/l,0,1);if(Math.hypot(e.x-ox-vx*u,(e.y-oy-vy*u)*1.1)<38)this.kill(e)}
+   if(q.dl<=0){q.cd=.07;fx('arc',q.x+q.d*6,q.y-24,{r:60,l:.2,d:q.d});if(q.cut>2){G.stop=.09;toast(q.cut+' ერთი შეტევით!');G.score+=q.cut*30;kick(q.dx*90,q.dy*70,.2)}if(q.cut)clang()}}
+  if(!q.end){if((q.nx-=d)<0&&q.E.length<[7,10,13][lv]+(q.k>N/2?2:0)){q.nx=[.62,.46,.36][lv];const a=rand(0,6.283),x=cl(200+Math.cos(a)*300,-26,W+26),y=cl(H*.55+Math.sin(a)*H*.6,H*.14,H+26),z=Math.random(),n=q.t<5||z<.6?'fs':z<.82?'fa':'fc';if(n==='fc'){if(q.LN.length<1+(lv>0)){const h=Math.random()<.5;q.LN.push(h?{x0:q.x<200?W+40:-40,y0:q.y,vx:q.x<200?-1:1,vy:0,t:1.05}:{x0:q.x,y0:q.y<H*.55?H+40:H*.1,vx:0,vy:q.y<H*.55?-1:1,t:1.05})}}else q.E.push({s:n,x,y,w:0,cd:rand(.4,1.2),t:rand(0,9),d:1})}}
+  q.LN=q.LN.filter(l=>{if((l.t-=d)>0)return true;for(let i=0;i<3;i++)q.E.push({s:'fc',x:l.x0-l.vx*i*46,y:l.y0-l.vy*i*46+(l.vx?0:0),vx:l.vx*330,vy:l.vy*330,t:0,d:l.vx<0?-1:1,cd:0,w:0});snd('whinny',.4,{x:l.x0,gap:1});return false});
+  for(const e of q.E){e.t+=d;if(e.dead)continue;if(e.vx!=null){e.x+=e.vx*d;e.y+=e.vy*d;if(Math.random()<d*16)dust(e.x,e.y,12);if(e.x<-150||e.x>W+150||e.y<H*.1-150||e.y>H+150)e.dead=2;if(Math.hypot(e.x-q.x,e.y-q.y)<26)this.wound();continue}
+   const x=q.x-e.x,y=q.y-e.y,m=Math.hypot(x,y)||1,sp=e.w>0?0:e.s==='fa'?(m>165?44:m<110?-30:0):m>42?[46,58,70][lv]:0;e.mv=sp!==0;let sx=0,sy=0;for(const o of q.E)if(o!==e&&!o.dead&&o.vx==null){const a=e.x-o.x,b=e.y-o.y,r=Math.hypot(a,b);if(r<30&&r>.1){sx+=a/r;sy+=b/r}}e.x+=(x/m*sp+sx*34)*d;e.y+=(y/m*sp+sy*34)*d;e.d=x<0?-1:1;e.cd-=d;
+   if(e.s==='fa'){if(e.cd<0&&m<300&&q.off<=0){e.cd=[3.4,2.7,2.1][lv]*rand(.8,1.2);bow();const v=[125,160,190][lv];q.B.push({x:e.x,y:e.y-20,vx:x/m*v,vy:(y)/m*v,t:0})}}
+   else if(e.w>0){if((e.w-=d)<=0){e.cd=1.1;fx('cut',e.x+x/m*20,e.y-18+y/m*14,{an:Math.atan2(y,x),r:30,l:.2,col:'#ff8a70'});if(m<56)this.wound()}}else if(m<48&&e.cd<0&&q.off<=0)e.w=[.8,.6,.48][lv]}
+  q.B=q.B.filter(b=>{b.t+=d;b.x+=b.vx*d;b.y+=b.vy*d;if(Math.hypot(b.x-q.x,b.y+20-q.y)<17){this.wound();return false}return b.t<3&&b.x>-20&&b.x<W+20&&b.y>0&&b.y<H+20});
+  q.E=q.E.filter(e=>!e.dead);q.F=q.F.filter(f=>{f.x+=f.vx*d;f.vz-=980*d;f.z+=f.vz*d;f.r+=f.vr*d;if(f.z<=0){f.z=0;if(f.vz<-80){f.b++;dust(f.x,f.y,16);f.vz*=-.4;f.vx*=.5;f.vr*=.5}else{f.vz=0;f.vx*=1-Math.min(1,d*9);f.vr=0;f.b=3}}return(f.l-=d)>0});
+  setHud(0,0,q.k/N);if(q.k>=N&&!q.end){q.end=1;for(const e of q.E){puff(e.x,e.y-12,12)}q.E=[];q.B=[];q.LN=[];G.stop=.4;G.score+=q.hp*250;if(q.hp>2)award('horse');if(q.hp>1)G.bon++;toast('გამარჯვება!',1);horn();cheer(1);for(let i=0;i<4;i++)boom([40,360,60,340][i],[H*.3,H*.36,H*.8,H*.74][i],70);ring(q.x,q.y,330,'#ffd76a',.9,12);done(2.2)}},
+ draw(){const q=G.er;turf(0);SH={x:1.1,y:.32,a:.5};
+  if(!CROWD||CROWD.h!==H){const [k,g]=cvs((W+18)*1.5,(H+18)*1.5);g.scale(1.5,1.5);let ok=1;const L=[];for(let i=0;i<64;i++){const a=i/64*6.283+Math.sin(i*7)*.05,R=1+(i%3)*.1;L.push([209+Math.cos(a)*214*R,H*.56+Math.sin(a)*H*.5*R,['fs','fc','fa','fs'][i%4],i])}L.sort((a,b)=>a[1]-b[1]);for(const [x,y,n] of L){const m=dark(n,-1);if(!m){ok=0;break}const w=m.width/.3*.37*1.25,h=m.height/.3*.37*1.25;g.save();g.globalAlpha=.9;g.translate(x,y);g.scale(x>209?-1:1,1);g.drawImage(m,-w/2,-h,w,h);g.restore()}if(ok)CROWD={k,h:H}}
+  if(CROWD)c.drawImage(CROWD.k,-9,Math.sin(G.clock*1.6)*2-9,W+18,H+18);
+  for(const l of q.LN){c.fillStyle=`rgba(224,40,20,${.26+.2*Math.sin(l.t*22)})`;if(l.vx)c.fillRect(-9,l.y0-30,W+18,38);else c.fillRect(l.x0-22,-9,44,H+18)}
+  const L=[];for(const e of q.E)L.push([e.y,()=>{spr(e.s,e.x,e.y,1.02,e.d,{t:e.t,move:e.mv||e.vx!=null,fl:e.w>0&&(G.t*16|0)%2>0,soft:1});if(e.w>0)big('!',e.x,e.y-54,30,'#ff5a38',6)}]);for(const f of q.F)L.push([f.y,()=>{c.save();const z=Z;Z={mode:'camp'};tumble(f);Z=z;c.restore()}]);
+  if(q.off<=0)L.push([q.y,()=>{lamp(q.x,q.y-20,130,'#fff0d4',1);if(q.inv>0&&(G.t*14|0)%2&&!q.end)return;if(q.dl>0)for(let i=1;i<4;i++)spr('hero',q.x-q.dx*i*20,q.y-q.dy*i*20,1.12,q.d,{t:G.t*2,flat:1,a:.28-.07*i});spr('hero',q.x,q.y,1.12,q.d,{t:q.dl>0?G.t*2:0,move:q.dl>0,rot:q.dl>0?q.d*.08:0})}]);bySort(L);
+  drawFx(0);drawParts(0);PL=1;relight([[0,[196,120,108]],[.45,[255,196,160]],[1,[206,128,112]]],{v:.62,cl:.2});flames();for(const b of q.B)dart(b.x,b.y,Math.atan2(b.vy,b.vx),20,{tail:'#ff4a2a8c',tw:6,col:'#1d0d08',tip:'#ffd0c0',feather:'#ff7a5a'});drawFx(1);if(!calm)air('d',H,G.clock);
+  for(let i=0;i<4;i++)spr('hero',44+i*46,H-10,.5,1,{flat:1,a:i<q.hp?1:.22});big(q.k+' / '+this.N[G.lv],W-62,H-16,24,'#ffcf7a',6);if(q.hp===1&&!q.end)edge('255,30,10',.3+.18*Math.sin(G.clock*7))}};
+
+/* --- the two hundred: walk only while nobody looks, then strike the commanders --- */
+ACT.two={cap:'3',m:1,n:'ორასი',hint:'დააჭირე და იარე. როცა სარდალი შენსკენ იხედება, გაჩერდი!',lose:'თვალს უყურე: წითელზე თითი აუშვი.',
+ init(){const hp=[5,4,3][G.lv]+Math.min(2,G.help);G.tw={u:0,o:0,s:'away',t:1.6,hp,max:hp,inv:0,ph:0,g:0,mv:0,R:Array.from({length:18},(_,i)=>({x:i%2?rand(292,372):rand(28,108),y:i*62+rand(-10,10),n:pickOne(['fs','fa','fs','fc']),f:rand(0,9)})),C:[],hit:0,tg:null,tt:1}},
+ up(d){const q=G.tw,lv=G.lv;q.inv-=d;q.t-=d;for(const [t,w,l] of[[.5,'rid','თეთრი დროშა ჩანს. ნელა...'],[8,'rid','იღიმიან. გვიჯერებენ!']])if(!q.ph&&G.t>t&&G.t-d<=t)talk(w,l);
+  if(!q.ph){music(d,.34,false);const hold=ptr.on||keys[' ']||keys.ArrowUp||keys.w,go=hold&&q.inv<=0;q.mv+=((go?1:0)-q.mv)*Math.min(1,d*9);
+   if(q.t<=0){if(q.s==='away'){q.s='turn';q.t=[.75,.55,.42][lv];tone(620,.12,'triangle',.1)}else if(q.s==='turn'){q.s='look';q.t=rand(.9,1.5);q.g=.2;drum(.5);buzz(15)}else{q.s='away';q.t=rand(1.1,2.5)}}
+   if(q.s==='look'){q.g-=d;if(go&&q.g<0&&q.inv<=0){q.hp--;G.hits++;q.inv=1.1;q.u=Math.max(0,q.u-.05);bad();buzz(80);G.shake=.3;G.flash=.25;say(200,H*.52,'გაჩერდი!','#ff8a70',28);if(q.hp<=0)return lose()}}
+   const v=q.mv*[.07,.064,.058][lv];q.u+=v*d;q.o+=q.mv*74*d;if(q.mv>.3&&Math.random()<d*8)dust(rand(170,230),H*.8,9);setHud(q.hp,q.max,q.u*.7);
+   if(q.u>=1){q.ph=1;q.t=1.2;q.C=Array.from({length:16},(_,i)=>({x:44+(i%4)*104+rand(-18,18),y:H*(.3+.14*(i>>2))+rand(-12,12),n:pickOne(['fs','fa','fs','fc']),t:rand(0,9),d:Math.random()<.5?1:-1}));toast('ახლა!',1);talk('rid','ოქროს ნიშანი მეთაურია. ესროლეთ!');horn();G.shake=.4}return}
+  music(d,.12,true);setHud(q.hp,q.max,.7+.3*q.hit/6);
+  if(q.tg){q.tg.l-=d;if(q.tg.l<=0){q.tg=null;q.t=.35;q.hp--;G.hits++;bad();G.flash=.2;say(200,H*.24,'გაგექცა!','#ff8a70',24);if(q.hp<=0)return lose()}}
+  else if(q.t<=0&&q.hit<6){let x,y,n=0;do{x=rand(50,W-50);y=rand(H*.3,H*.82)}while(q.lx!=null&&Math.hypot(x-q.lx,y-q.ly)<110&&n++<20);q.lx=x;q.ly=y;const T=[2.1,1.5,1.12][lv]*(1-.05*q.hit);q.tg={x,y,n:['ban','ilb','heavy'][q.hit%3],l:T,T};tone(760,.08,'triangle',.1)}},
+ tap(p){const q=G.tw,a=q.tg;if(!q.ph||!a)return;if(Math.hypot(p.x-a.x,p.y-(a.y-24))<52)this.shoot();else{dust(p.x,p.y,12);G.score=Math.max(0,G.score-10);tone(180,.08,'square',.03)}},
+ space(){if(G.tw.ph&&G.tw.tg&&G.tw.tg.l<G.tw.tg.T*.8)this.shoot()},
+ shoot(){const q=G.tw,a=q.tg,x=a.x,y=a.y-24;q.tg=null;q.hit++;q.t=.32;G.score+=100+Math.round(100*a.l/a.T);bow();clang();buzz(18);fx('cut',x,y,{an:rand(-.9,-.4),r:110,l:.28,col:'#ffd76a'});fx('flash',x,y,{r:90,l:.2,col:'#fff0c0'});sparks(x,y,22,320,a.y);spill(x,y,a.y,['helm','shield','lance'],220,0);say(x,y-34,'მეთაური!','#ffe08a',22);kick(rand(-1,1)*60,50,.2);for(const e of q.C)if(Math.hypot(e.x-a.x,e.y-a.y)<120)e.run=(e.x<a.x?-1:1)*rand(60,130);
+  if(q.hit>=6){G.heroAt={x:200,y:230};toast('ჯარი უმეთაუროდ დარჩა!',1);horn();cheer(.95);G.score+=300;G.shake=.6;done(1.7)}},
+ draw(){const q=G.tw;turf(q.o);SH={x:-.8,y:.28,a:.45};const L=[],cy=H*.3;
+  if(!q.ph){for(const e of q.R){const p=18*62,y=((e.y+q.o)%p+p)%p-60;if(y<H+50&&y>H*.16)L.push([y,()=>spr(e.n,e.x,y,1.04,e.x<200?1:-1,{t:e.f})])}
+   L.push([cy,()=>{spr('tent',70,cy-8,1.1);spr('tent',330,cy-8,1.1);const k=q.s==='away'?1:-1;spr('ban',134,cy+4,1.15,-k,{t:0});spr('ban',268,cy+4,1.15,k,{t:0});spr('ilb',200,cy+12,1.5,q.s==='away'?1:-1,{t:0,fl:q.s==='look'&&(G.t*10|0)%2,soft:1})}]);
+   const y=H*.84-q.u*H*.36;for(const [x,o,n] of[[-26,-14,'kip'],[24,-12,'frank'],[-13,14,'gc'],[16,16,'kip'],[0,0,'white']])L.push([y+o,()=>{lamp(200+x,y+o-14,60,'#fff0d8',.6);if(q.inv>0&&(G.t*14|0)%2)return;spr(n,200+x,y+o,1.05,1,{t:G.t,move:q.mv>.25})}])}
+  else{for(const e of q.C)L.push([e.y,()=>{if(e.run)e.x+=e.run/60;spr(e.n,e.x,e.y,1.02,e.run?Math.sign(e.run):e.d,{t:e.t+(e.run?G.t:0),move:!!e.run})}]);const a=q.tg;if(a)L.push([a.y+1,()=>{lamp(a.x,a.y-22,110,'#fff0c8',1);spr(a.n,a.x,a.y,1.4,a.x>200?-1:1,{t:G.t,move:1})}])}
+  bySort(L);mist(4,'#dfe4ee',.22,q.o*.3);drawFx(0);drawParts(0);PL=1;relight([[0,[196,196,214]],[.4,[226,214,214]],[1,[206,200,206]]],{cl:.3,v:.34});flames();drawFx(1);
+  if(q.ph){const a=q.tg;if(a){const u=a.l/a.T;c.lineWidth=5;c.strokeStyle='#0d0807';c.beginPath();c.arc(a.x,a.y-24,40,0,7);c.stroke();c.strokeStyle=u<.35?'#ff4a2a':'#ffd76a';c.lineWidth=4;c.beginPath();c.arc(a.x,a.y-24,40,-1.5708,-1.5708+6.283*u);c.stroke()}for(let i=0;i<6;i++){c.fillStyle='#0d0807';c.beginPath();c.arc(200+(i-2.5)*26,H-24,10,0,7);c.fill();c.fillStyle=i<q.hit?'#ffd76a':'#ffffff30';c.beginPath();c.arc(200+(i-2.5)*26,H-24,6.5,0,7);c.fill()}}
+  else{const o=q.s==='away'?.08:q.s==='turn'?.5:1,y=H*.175,col=q.s==='look'?'#ff4a2a':q.s==='turn'?'#ffb13b':'#7fc98a';c.fillStyle='#0d0807d8';c.beginPath();c.ellipse(200,y,54,32,0,0,7);c.fill();c.strokeStyle=col;c.lineWidth=5;c.beginPath();c.moveTo(162,y);c.quadraticCurveTo(200,y-34*o-2,238,y);c.quadraticCurveTo(200,y+34*o+2,162,y);c.stroke();if(o>.3){c.fillStyle=col;c.beginPath();c.arc(200,y,11*o,0,7);c.fill();c.fillStyle='#0d0807';c.beginPath();c.arc(200,y,5*o,0,7);c.fill()}
+   if(q.s==='look')edge('255,40,20',.22);big(up(LL(q.s==='look'?'გაჩერდი!':'იარე')),200,H-26,30,col,7)}}};
+
+/* --- Demetrius: down from the mountain. Choose the better side: +, x, - --- */
+ACT.deme={cap:'6',m:2,n:'დემეტრე',hint:'გადაასრიალე თითი. აირჩიე კარი, სადაც მეტი მხედარი დაგხვდება!',lose:'ცოტა მხედარი გყავდა. კარგად დაითვალე და მეტი აირჩიე!',F:[70,95,125],
+ init(){G.dm={x:200,y:H*.3,tx:200,ty:H*.3,y0:H*.3,y1:H*.3,d:1,o:0,n:20,R:[],O:[],D:[],r:0,nr:1.1,nd:0,no:2.6,s:1,end:0,pop:0};for(let i=0;i<12;i++)G.dm.D.push({n:pickOne(['pine','pine','rock','bush']),x:i%2?rand(-10,30):rand(W-30,W+10),y:rand(0,H),s:rand(1.1,1.5)})},
+ drag:pull('dm'),
+ gate(){const q=G.dm,n=q.n,P=pickOne([()=>{const a=5*rand(2,5)|0;return[['+',a],['×',2]]},()=>[['+',10+5*(Math.random()*4|0)],['+',5+5*(Math.random()*3|0)]],()=>[['−',5+5*(Math.random()*3|0)],['+',5*(1+Math.random()*3|0)]],()=>[['×',Math.random()<.4?3:2],['+',10+10*(Math.random()*5|0)]],()=>[['÷',2],['−',5+5*(Math.random()*4|0)]]])();if(n>140)P.forEach(p=>{if(p[0]==='×')p[1]=2});if(Math.random()<.5)P.reverse();return P},
+ calc:(n,[o,v])=>o==='+'?n+v:o==='×'?n*v:o==='−'?n-v:Math.ceil(n/v),
+ up(d){const q=G.dm,V=q.end?0:[150,175,200][G.lv]+G.t*2.2;music(d,.122,true);if(!q.end)steer(q,d,360);q.o+=V*d;q.pop=Math.max(0,q.pop-d*3);q.s+=((1+Math.min(1.1,q.n/130))-q.s)*Math.min(1,d*4);
+  for(const [t,w,l] of[[.4,'dem','მამა ნიშანს იძლევა! ყველა ჩემთან!'],[9,'mon','უფრო მეტი! უფრო სწრაფად!']])if(G.t>t&&G.t-d<=t)talk(w,l);
+  for(const L of[q.R,q.O,q.D])for(const e of L)e.y-=V*d;q.D=q.D.filter(e=>e.y>-90);if((q.nd-=V*d)<0){q.nd=rand(28,64);q.D.push({n:pickOne(['pine','pine','rock','bush']),x:Math.random()<.5?rand(-10,26):rand(W-26,W+10),y:H+90,s:rand(1.1,1.5)})}
+  if(q.r<8&&(q.nr-=d)<0){q.nr=[3,2.6,2.3][G.lv];q.r++;q.R.push({y:H+60,g:this.gate()});q.no=q.nr*.5}
+  if(q.no>0&&(q.no-=d)<=0&&q.r<8){const e=Math.random()<.55&&q.r>1;q.O.push(e?{k:'foe',m:4+(q.n*rand(.12,.24)|0),x:rand(70,330),y:H+60}:{k:'rock',x:rand(60,340),y:H+50,n:pickOne(['rock','rock','pine'])})}
+  for(const r of q.R)if(!r.u&&r.y<q.y+16){r.u=1;const i=q.x<200?0:1,p=r.g[i],b=q.n;q.n=cl(this.calc(q.n,p),1,400);r.i=i;const up=q.n>=b;say(i?300:100,q.y-46,(up?'+':'−')+Math.abs(q.n-b),up?'#ffe08a':'#ff8a70',34);q.pop=1;G.score+=up?80:0;if(this.calc(b,r.g[i])>=this.calc(b,r.g[1-i])){good();q.gd=(q.gd||0)+1}else nope();if(up){ring(q.x,q.y,90);cheer(.35)}}
+  q.R=q.R.filter(r=>r.y>-60);const w=18+Math.sqrt(q.n)*3.2;
+  q.O=q.O.filter(o=>{if(!o.u&&Math.abs(o.x-q.x)<w+(o.k==='foe'?26:16)&&Math.abs(o.y-q.y)<w*.6+14){o.u=1;const l=o.k==='foe'?o.m:Math.max(2,q.n*.1|0);q.n=Math.max(1,q.n-l);say(o.x,o.y-40,'−'+l,'#ff8a70',28);thud(o.x,.7);buzz(30);G.shake=.2;clods(o.x,o.y,8,260,o.y);if(o.k==='foe'){G.score+=o.m*6;spill(o.x,o.y-16,o.y,['helm','shield','lance','helm'],220,0);clang();return false}}return o.y>-60});
+  if(Math.random()<d*30)dust(q.x+rand(-w,w),q.y-10,15);
+  setHud(0,0,cl(q.r/8-.05,0,.94));
+  if(q.r>=8&&!q.R.some(r=>!r.u)&&!q.end&&(q.tl=(q.tl||0)+d)>1.1){q.end=1;q.f=q.f0=Math.round(this.F[G.lv]*(1-.15*Math.min(3,G.help)));q.et=0;horn();toast('გვერდიდან!',1);cheer(1)}
+  if(q.end){q.et+=d;q.y+=(H*.44-q.y)*Math.min(1,d*3);if(q.et>1&&!q.dn){const k=Math.max(1,Math.round((q.f0*.55+10)*d*1.25));q.ac=(q.ac||0)+(q.f0*.6)*d;while(q.ac>=1&&q.f>0&&q.n>0){q.ac--;q.f--;if(Math.random()<.62)q.n--}if(Math.random()<d*18){const x=q.x+rand(-120,120);spill(x,H*.6,H*.64,[pickOne(['helm','shield','lance','sword'])],220,0);sparks(x,H*.58,8,240,H*.64);clang()}if(Math.random()<d*9)boom(q.x+rand(-130,130),H*.6,52);G.shake=Math.max(G.shake,.14);
+    if(q.f<=0){q.dn=1;G.score+=q.n*10+400;if(q.gd>=8)award('count');if(q.n>60)G.bon++;toast('ფრთა გაიხსნა!',1);horn();cheer(1);talk('dem','მამა, გზა ღიაა!');done(2.1)}else if(q.n<=0)return lose()}}},
+ draw(){const q=G.dm;turf(-q.o);SH={x:.5,y:.4,a:.5};const L=[];
+  for(const e of q.D)L.push([e.y,()=>spr(e.n,e.x,e.y,e.s,1,{sw:SWAY[e.n]||0,ph:e.x})]);
+  for(const o of q.O)L.push([o.y,()=>{if(o.k==='foe'){for(let i=0;i<Math.min(9,o.m);i++)spr(i%3?'fs':'fa',o.x+((i*37)%5-2)*13,o.y+((i*23)%5-2)*8,.95,o.x>200?-1:1,{t:i});big(String(o.m),o.x,o.y-52,28,'#ff8a70',6)}else spr(o.n,o.x,o.y,1.5,1)}]);
+  const n=Math.min(LQ?22:40,Math.round(q.n)),P=[];for(let i=0;i<n;i++){const a=i*2.4,r=Math.sqrt(i)*8.6;P.push([q.x+Math.cos(a)*r*1.1,q.y+Math.sin(a)*r*.7,i])}
+  if(q.n>0)for(const [x,y,i] of P)L.push([y,()=>spr(i?['gc','gc','kip','alan'][i%4]:'king',x,y+(q.end&&q.et>1?Math.sin(G.t*13+i)*5:0),i?.92:1.08,q.d,{t:G.t+i*.37,move:1})]);
+  if(q.end){const m=Math.min(LQ?26:44,q.f);for(let i=0;i<m;i++){const x=200+((i*67)%21-10)*19,y=H*(.66+((i*31)%9)*.033)+(1-cl(q.et,0,1))*200;L.push([y,()=>spr(['fs','fc','fs','fa'][i%4],x,y+Math.sin(G.t*9+i)*2,.98,x<200?1:-1,{t:G.t+i,move:q.et>1})])}}
+  bySort(L);
+  for(const r of q.R)for(const i of[0,1]){const p=r.g[i],x=i?300:100,g=p[0]==='+'||p[0]==='×',u=r.u?(r.i===i?.15:.35):1;c.globalAlpha=u;c.fillStyle=g?'#1f6a4470':'#8a1d1270';c.fillRect(x-88,r.y-58,176,58);c.fillStyle='#2a160c';c.fillRect(x-94,r.y-72,9,80);c.fillRect(x+85,r.y-72,9,80);c.fillStyle='#7a4f2a';c.fillRect(x-92,r.y-70,5,76);c.fillRect(x+87,r.y-70,5,76);c.fillStyle=g?'#7fe0a0':'#ff8a70';c.fillRect(x-86,r.y-62,172,5);big(p[0]+p[1],x,r.y-14,42,'#fff',8);c.globalAlpha=1}
+  drawFx(0);drawParts(0);PL=1;lamp(q.x,q.y-10,170,'#fff2d8',.6);relight([[0,[214,226,214]],[.5,[255,244,216]],[1,[255,230,190]]],{cl:.35,v:.28,sx:0});sunGlow(-10,-10,.8);drawFx(1);
+  if(!calm){c.fillStyle='#fff3c426';for(let i=0;i<8;i++){const y=H-((q.o*1.7+i*157)%(H+140));c.fillRect((i*97+30)%W,y,1.8,70)}}
+  const s=36+q.pop*14;big(String(Math.max(0,Math.round(q.n))),q.x,q.y-62-Math.sqrt(q.n)*2,s,'#ffd76a',8);if(q.end)big(String(q.f),200,H*.95,40,'#ff8a70',8)}};
+
 /* ================= saved progress ================= */
 // one place for each level: s = the story (state at the start of a round), e = endless (highest wave), r = enduro (last year reached)
 const SK=['i','score','bon','hits','quiz','pow','help'],SV={s:[],e:[],r:[]};
-try{const q=JSON.parse(localStorage.getItem('didgori-sv')||'{}'),ok=(o,k,a,b)=>o&&k.every(n=>Number.isFinite(o[n]))&&o[k[0]]>=a&&o[k[0]]<=b?o:null;if(q.n!==2&&Array.isArray(q.s))for(const o of q.s)if(o)o.i={2:2,3:3,4:4,5:5,6:7,7:8,8:9,9:10,10:11,11:16}[o.i];for(let l=0;l<3;l++){const s=ok(q.s?.[l],SK,2,16);SV.s[l]=s&&Number.isInteger(s.i)?s:null;const e=ok(q.e?.[l],['w','pow','score'],2,99);SV.e[l]=e&&Number.isInteger(e.w)?e:null;const r=ok(q.r?.[l],['y','t','f'],1184,NOW-1);SV.r[l]=r&&ERA.some(m=>m[0]===r.y)?r:null}}catch(e){}
-const keep=()=>{try{localStorage.setItem('didgori-sv',JSON.stringify({...SV,n:2}))}catch(e){}};
-function save(){if(G.i>1&&G.i<17)SV.s[G.lv]=Object.fromEntries(SK.map(k=>[k,G[k]]));else if(G.i===17)SV.s[G.lv]=null;else return;keep()}
-const nth=n=>n<21||n%20===0?'მე-'+n:n+'-ე',ROUND=[1,1,2,2,2,3,3,4,5,5,6,7,7,8,8],RACT=['','gather','sneak','drum','ride','boss','duel','siege','build'];
+try{const q=JSON.parse(localStorage.getItem('didgori-sv')||'{}'),n3=q.n===3,ok=(o,k,a,b)=>o&&k.every(n=>Number.isFinite(o[n]))&&o[k[0]]>=a&&o[k[0]]<=b?o:null;if(!n3&&q.n!==2&&Array.isArray(q.s))for(const o of q.s)if(o)o.i={2:2,3:3,4:4,5:5,6:7,7:8,8:9,9:10,10:11,11:16}[o.i];if(!n3&&Array.isArray(q.s))for(const o of q.s)if(o)o.i={2:18,3:19,4:20,5:23,6:24,7:25,8:26,9:28,10:29,11:30,12:34,13:35,14:36,15:37,16:38}[o.i];for(let l=0;l<3;l++){const s=ok(q.s?.[l],SK,1,38);SV.s[l]=s&&Number.isInteger(s.i)&&![7,15,32].includes(s.i)?s:null;const e=ok(q.e?.[l],['w','pow','score'],2,99);SV.e[l]=e&&Number.isInteger(e.w)?e:null;const r=ok(q.r?.[l],['y','t','f'],1184,NOW-1);SV.r[l]=r&&ERA.some(m=>m[0]===r.y)?r:null}}catch(e){}
+const keep=()=>{try{localStorage.setItem('didgori-sv',JSON.stringify({...SV,n:3}))}catch(e){}};
+function save(){if(G.i>0&&G.i<39&&ST[G.i]!=='#end')SV.s[G.lv]=Object.fromEntries(SK.map(k=>[k,G[k]]));else if(G.i===39)SV.s[G.lv]=null;else return;keep()}
+const nth=n=>n<21||n%20===0?'მე-'+n:n+'-ე',stepN=i=>{for(;i<ST.length;i++){const k=ST[i].slice(1);if(ST[i][0]==='>'&&ACT[k].n)return ACT[k].n;if(k==='lip')return LIP.n;if(k==='wit')return WIT.n;if(k==='quiz')return'კითხვები'}return''};
 // the line under „გაგრძელება“
-const where={s:()=>{const q=SV.s[G.lv];return q&&(q.i>14?'კითხვები':`რაუნდი ${ROUND[q.i]}/8: ${ACT[RACT[ROUND[q.i]]].n}`)},endless:()=>{const q=SV.e[G.lv];return q&&(lang==='en'?'from wave '+q.w:nth(q.w)+' ტალღიდან')},enduro:()=>{const q=SV.r[G.lv];return q&&(lang==='en'?'from the year '+q.y:q.y+' წლიდან')}};
+const where={s:()=>{const q=SV.s[G.lv];return q&&`თავი ${chOf(q.i)+1}: ${stepN(q.i)}`},endless:()=>{const q=SV.e[G.lv];return q&&(lang==='en'?'from wave '+q.w:nth(q.w)+' ტალღიდან')},enduro:()=>{const q=SV.r[G.lv];return q&&(lang==='en'?'from the year '+q.y:q.y+' წლიდან')}};
 const more=(id,t)=>`<button class="go" id="${id}">გაგრძელება<small>${t}</small></button>`;
 const cont=a=>{horn();fresh();G.ck=a==='endless'?SV.e[G.lv]:SV.r[G.lv];play(a,true)};
 // endless and enduro: go on from the last place, or from the start
@@ -848,7 +1128,7 @@ const next=()=>{G.i++;save();STEPS[G.i]()};
 function done(t){G.wait={t,f:()=>{G.run=false;G.solo?soloEnd(true):(army(10),next())}}}
 let MB={};try{MB=JSON.parse(localStorage.getItem('didgori-mn')||'{}')||{}}catch(e){}
 // game, picture, part of the picture, one line
-const MINI=[['drum','chaos',.5,.95,'დაიჭირე რიტმი'],['siege','tbil',.1,.2,'დაანგრიე კედლები'],['build','gel',.62,.35,'ააშენე ტაძარი'],['duel','foe',.5,.36,'მოიგერიე ხმალი'],['endless','chase',.4,.8,'ტალღა ტალღაზე'],['line','monk',.25,.4,'დაალაგე ისტორია'],['enduro','moto',.35,.4,'1121 წლიდან დღემდე']];
+const MINI=[['ertsu','ert',.5,.6,'ოთხი ცხენი, ერთი მეფე'],['deme','prince',.25,.7,'აირჩიე და დაითვალე'],['raid','cas',.2,.8,'დახაზე გზა ღამეში'],['read','monk',.75,.9,'ძველი ქართული ასოები'],['flee','burn',.4,.9,'გადაარჩინე ხალხი'],['drum','chaos',.5,.95,'დაიჭირე რიტმი'],['siege','tbil',.1,.2,'დაანგრიე კედლები'],['build','gel',.62,.35,'ააშენე ტაძარი'],['duel','foe',.5,.36,'მოიგერიე ხმალი'],['endless','chase',.4,.8,'ტალღა ტალღაზე'],['line','monk',.25,.4,'დაალაგე ისტორია'],['enduro','moto',.35,.4,'1121 წლიდან დღემდე']];
 const num=n=>(+n||0).toLocaleString('ru-RU'),mBest=a=>a==='endless'?endB&&num(endB):a==='enduro'?tmB?NOW:yrB>1121&&yrB:MB[a]&&num(MB[a]);
 function games(){Object.assign(G,{scene:'home',run:false,solo:0});hud.hidden=hornB.hidden=true;show(`<div id="md" class="gm"><h2>თამაშები</h2><b>${LV[G.lv]}</b><div class="ls">${MINI.map(([a,,,,t])=>{const no=a==='enduro'&&!open3(),b=!no&&mBest(a);return`<button data-g="${a}"><canvas width="340" height="280"></canvas>${no?'<i>?</i>':''}<span>${no?'???':pName(a)}<small>${no?'დამალული თამაში':b?'რეკორდი: '+b:t}</small></span></button>`}).join('')}</div><button class="go" id="x">დახურვა</button></div>`);
   ov.querySelectorAll('[data-g]').forEach((b,i)=>{const [a,n,x,y]=MINI[i],k=b.firstChild,g=k.getContext('2d'),f=()=>{const m=pic(n);if(!k.isConnected)return;if(!m)return setTimeout(f,150);const h=m.naturalHeight*(n==='foe'?.5:.62),w=h*340/280;if(a==='enduro'&&!open3())g.filter='brightness(.16)';g.drawImage(m,(m.naturalWidth-w)*x,(m.naturalHeight-h)*y,w,h,0,0,340,280)};f();b.onclick=()=>mini(a)});$('x').onclick=home}
@@ -856,20 +1136,64 @@ function mini(a){wake();if(a==='enduro'&&!open3()){drum(.3);show(`<div class="sh
 function soloEnd(win){const a=G.act,s=G.score,old=+MB[a]||0,rec=s>old,x=a==='siege'?`ციხე: ${G.sg.st+(win?1:0)}`:a==='build'?`ზუსტი ქვა: ${G.bd.pf}/${PB.length}`:a==='drum'?`ზუსტი დარტყმა: ${Math.round(G.dr.ok/G.dr.L.length*100)}%`:'';if(rec){MB[a]=s;try{localStorage.setItem('didgori-mn',JSON.stringify(MB))}catch(e){}}G.run=false;G.wait=null;G.talk=G.toast=null;hud.hidden=hornB.hidden=true;G.scene=win?'win':'lose';if(win){snd('win',.8);snd('applause',.6,{d:.4})}
   const pts=army(win?25+(rec?10:0):8),chl=chL(a,s);count('mini');poster(num(s),ACT[a].n);
   const view=()=>{show(`<div class="sheet"><span class="big">${num(s)}</span><p>${ACT[a].n}. ${x}</p>${chl||`<p class="hey">${rec?'ახალი რეკორდი!':'რეკორდი: '+num(old)}</p>`}<button class="go" id="a">კიდევ ერთხელ</button>${shB()}${armyB(pts)}<div class="two"><button class="txt" id="gm">თამაშები</button><button class="txt" id="b">მთავარი გვერდი</button></div></div>`);armyGo(view);$('a').onclick=()=>{horn();fresh();G.solo=1;play(a,true)};$('gm').onclick=games;$('b').onclick=home;shGo(lang==='en'?`Didgori 1121, ${L(ACT[a].n)}: ${s} points. Can you beat me?`:`დიდგორი 1121, ${ACT[a].n}: ${s} ქულა. შენ რამდენს მოაგროვებ?`,link('c/',`${a}.${s}.${G.lv}`))};view()}
-const STEPS=[()=>story('pro'),()=>play('gather'),()=>story('eve'),()=>play('sneak'),()=>play('camp'),()=>story('mid'),()=>play('drum'),()=>play('ride'),()=>story('prince'),()=>play('boss'),()=>play('duel'),()=>story('vic'),()=>play('siege'),()=>story('gate'),()=>play('build'),()=>story('epi'),quiz,result];
+/* ================= four chapters ================= */
+// > a round, # a page, the rest is a story from TALE
+const ST=['c1','>flee','c1b','>train','c1c','>read','c1d','#end','c2','>raid','c2b','#lip','c2c','>ertsu','c2d','#end','c3','>gather','eve','>sneak','r200','>two','>camp','mid','>drum','>ride','prince','>deme','>boss','>duel','vic','#wit','#end','c4','>siege','gate','>build','epi','#quiz','#result'];
+const CHS=[{at:0,n:'უფლისწული',y:'1080 - 1089',p:'burn',t:'როგორ გაიზარდა დავითი',f:['ბავშვობიდან იცოდა, რას უშვრება ომი ქვეყანას.','კარგი აღმზრდელი ჰყავდა: გიორგი ჭყონდიდელი.','მთელი ცხოვრება კითხულობდა. ერთი წიგნი წელიწადში 24-ჯერ!']},
+ {at:8,n:'მეფე',y:'1089 - 1118',p:'ert',t:'რამ გააძლიერა ქვეყანა',f:['ჯერ ხალხი დააბრუნა სოფლებში, მერე იფიქრა დიდ ომზე.','მოღალატე დიდებულებს ძალა წაართვა.','ბრძოლაში პირველ რიგში იდგა და ახალი ჯარი შექმნა.']},
+ {at:16,n:'დიდგორი',y:'1121',p:'win',t:'დიდი ბრძოლა',f:['ბრძოლის ადგილი თვითონ აირჩია: ვიწრო ხეობა.','ჯერ მეთაურებს დაარტყა, მერე ჯარს.','რეზერვი მთის უკან დამალა და სწორ დროს გამოიყვანა.']},
+ {at:33,n:'აღმაშენებელი',y:'1122 - 1130',p:'gel',t:'თბილისი და გელათი',f:[]}];
+const chOf=i=>i<8?0:i<16?1:i<33?2:3;
+// best score of every chapter, for each level
+let CB=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];try{const q=JSON.parse(localStorage.getItem('didgori-cb')||'null');if(Array.isArray(q))CB=CB.map((r,l)=>r.map((_,i)=>Math.max(0,+q[l]?.[i]||0)))}catch(e){}
+const total=()=>CB[G.lv].reduce((a,b)=>a+b,0),chDone=n=>{const o=CB[G.lv][n];CB[G.lv][n]=Math.max(o,G.score||1);store('cb',CB);return G.score>o};
+const goCh=n=>{horn();fresh();G.i=CHS[n].at;G.dir=1;count('story');if(n===2&&PK.b)G.pow=2;save();STEPS[G.i]()};
+function chaps(first){if(first!==1)wake();Object.assign(G,{scene:'home',run:false,solo:0});hud.hidden=hornB.hidden=true;const B=CB[G.lv],nx=B.findIndex(x=>!x);
+  show(`<div id="md" class="chs"><h2>${first===1?'ეს როგორ დაიწყო?':'თავები'}</h2><b>${LV[G.lv]}</b><div class="ls">${CHS.map((q,i)=>`<button data-c="${i}" class="${i===(nx<0?-1:nx)?'nx':''}" style="background-image:url(art/${q.p}.webp?v=14);background-position:50% ${[95,50,30,40][i]}%"><i>${i+1}</i><span><em>${q.y}</em>${q.n}<small>${B[i]?'ქულა: '+num(B[i]):q.t}</small></span>${B[i]?'<u aria-hidden="true">✓</u>':i===2&&!B[0]&&!B[1]?'<u class="d">პირდაპირ ბრძოლა</u>':''}</button>`).join('')}</div><button class="txt" id="x">მთავარი გვერდი</button></div>`);
+  ov.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>goCh(+b.dataset.c));$('x').onclick=home}
+function chEnd(){const n=chOf(G.i),C=CHS[n],s=G.score,rec=chDone(n);G.run=false;hud.hidden=hornB.hidden=true;G.talk=G.toast=null;
+  award(['ch1','ch2','win'][n]);if(n===2){if(G.lv===2)award('hard');count('fin')}
+  // the next chapter is saved at once
+  const N=CHS[n+1],hits=G.hits,w=G.jd||0;G.i=N.at;G.score=0;save();G.score=s;snd('win',.8);snd('applause',.6,{d:.4});const pts=army([20,30,60][n]*(1+G.lv*.4)|0);
+  G.scene='win';if(n<2)G.scene='story',G.pic=['crown','win'][n],G.pt=0,G.ty=G.tv=H*.3;const st=n===2?[[1,'დიდგორი მოიგე'],[hits<=8,'8 დარტყმაზე მეტი არ მიგიღია'],[w>3,'მოწმეები იცანი']]:null;poster(num(s),`${C.n}, ${C.y}`);
+  const view=()=>{show(`<div class="sheet che"><small>თავი ${n+1} დასრულდა</small><h2>${C.n}</h2>${st?`<div class="stars">${st.map(x=>`<span class="${x[0]?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500l3.200 6.800 7.300 1-5.300 5.200 1.300 7.400L12 18.300l-6.500 3.600 1.300-7.400L1.500 9.300l7.300-1z"/></svg>${x[1]}</span>`).join('')}</div>`:''}<ol>${C.f.map(x=>`<li>${x}</li>`).join('')}</ol><p>ქულა: <b>${num(s)}</b>${rec?'. ახალი რეკორდი!':''}</p><button class="go" id="a">თავი ${n+2}: ${N.n}</button>${shB()}${armyB(pts)}<button class="txt" id="b">მთავარი გვერდი</button></div>`);armyGo(view);
+   $('a').onclick=()=>{horn();fresh();G.i=N.at;G.dir=0;if(n===1&&PK.b)G.pow=2;STEPS[G.i]()};$('b').onclick=home;shGo(lang==='en'?`Didgori 1121, chapter ${n+1}: ${s} points. Can you beat me?`:`დიდგორი 1121, თავი ${n+1}, „${C.n}“: ${s} ქულა. შენ რამდენს მოაგროვებ?`,link())};view()}
+
+/* --- cards with a decision: s small line, t question, o answers, h what history says, r the answer in two lines --- */
+const LIP={p:'cas',n:'ღალატი',q:[
+ {s:'1093',t:'ლიპარიტ ბაღვაში კლდეკარის ერისთავია. ფარულად შენს წინააღმდეგ ემზადება.',o:['დავაპატიმრებ','თვალს დავხუჭავ','სიკვდილით დავსჯი'],h:0,r:'დავითმა დააპატიმრა, რომ ლიპარიტს ჭკუა ესწავლა. მემატიანე ასე წერს.'},
+ {s:'დაახლოებით 2 წლის შემდეგ',t:'ლიპარიტი ერთგულებას გეფიცება და თავისუფლებას ითხოვს.',o:['გავათავისუფლებ','ციხეში დარჩეს','მიწებს წავართმევ'],h:0,r:'დავითმა ფიცი მიიღო და გაათავისუფლა.'},
+ {s:'მცირე ხანში',t:'მან ფიცი გატეხა და ისევ ღალატობს!',o:['ქვეყნიდან გავაძევებ','ისევ ვაპატიებ','თანამდებობას მივცემ'],h:0,r:'ჯერ ისევ ციხე, მერე ბიზანტია. მესამე შანსი აღარ იყო.'},
+ {p:'crown',s:'სასამართლო',t:'უბრალო კაცი ჩივის: დიდებულმა დამჩაგრა. რას იზამ?',o:['ყველას მოვუსმენ','დიდებული მართალია','ჩემი საქმე არ არის'],h:0,r:'დავითმა შექმნა სააჯო კარი. იქ ჩაგრულს შეეძლო ეჩივლა.'}]};
+const WIT={p:'monk',n:'მოწმეები',q:[
+ {p:'riders',s:'ვინ წერს ამას?',t:'„200 ყივჩაღი მოვიდა. გვეგონა, დასანებებლად. მათ კი ისრები დაგვაყარეს.“',o:['იბნ ალ-ასირი, არაბი','გოტიე კანცლერი, ფრანგი','ქართველი მემატიანე'],h:0,r:'არაბი ისტორიკოსი იბნ ალ-ასირი. მტერიც წერს, რომ ხრიკმა იმუშავა.'},
+ {p:'council',s:'ვინ წერს ამას?',t:'„მეფემ წინ 200 ფრანკი რაინდი დააყენა.“',o:['გოტიე კანცლერი, ფრანგი','იბნ ალ-ასირი, არაბი','ქართველი მემატიანე'],h:0,r:'გოტიე კანცლერი. ფრანგმა ფრანკები შეაქო. ვინ იყო ის 200, დღემდე კამათობენ.'},
+ {p:'chaos',s:'ვინ წერს ამას?',t:'„თავიდან ჩვენ ვიგებდით. მერე ქართველები უცებ მობრუნდნენ.“',o:['იბნ ალ-კალანისი, დამასკოდან','ქართველი მემატიანე','გოტიე კანცლერი, ფრანგი'],h:0,r:'იბნ ალ-კალანისი. მისი თქმით, ქართველებმა უკან დახევა მოიჩვენეს.'},
+ {p:'win',s:'ვინ წერს ამას?',t:'„ძლევაჲ საკვირველი!“',o:['ქართველი მემატიანე','იბნ ალ-კალანისი, დამასკოდან','იბნ ალ-ასირი, არაბი'],h:0,r:'ქართველი მემატიანე. ის დავითის დროს ცხოვრობდა.'},
+ {p:'camp',s:'დაფიქრდი',t:'გოტიე წერს: მტერი 600 000 იყო. იბნ ალ-ასირი წერს: 30 000. რას იფიქრებ?',o:['ძველი რიცხვები ხშირად გაზვიადებულია','600 000 ზუსტია, ხომ წერია','ბრძოლა საერთოდ არ ყოფილა'],h:0,r:'დღეს ზოგი ისტორიკოსი 30-40 ათასს ფიქრობს, ზოგი 100-250 ათასს. ამიტომ ერთ წყაროს არასოდეს ენდობიან.'}]};
+function judge(K,key){let i=0;G.jd=0;A=null;G.parts=[];G.talk=G.toast=null;G.scene='story';G.ty=G.tv=H*.36;G.run=false;hud.hidden=hornB.hidden=true;const n=K.q.length;
+  const go=()=>{const q=K.q[i],o=q.o.map((_,j)=>j).sort(()=>Math.random()-.5),P=q.p||K.p;if(G.pic!==P){G.pic=P;G.pt=0;G.punch=.6}
+   show(`<div id="quiz" class="jd"><div id="seg">${K.q.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><small>${q.s}</small><h2>${q.t}</h2>${o.map(j=>`<button class="opt" data-j="${j}">${q.o[j]}</button>`).join('')}</div>`);
+   ov.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===q.h;if(ok){G.jd++;G.score+=200;G.bon++;good();G.punch=1}else{drum();G.score+=40}ov.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.j===q.h)x.classList.add('ok');else if(x===b)x.classList.add('no');else x.remove()});
+    const e=document.createElement('p');e.innerHTML=q.r;tr(e);const z=document.createElement('button');z.className='go';z.textContent=L(++i<n?'შემდეგი':'გაგრძელება');z.onclick=()=>{drum(.3);if(i<n)go();else{if(G.jd===n)award(key);army(10);next()}};$('quiz').append(e,z);z.focus({preventScroll:true})})};
+  show(`<div id="splash"><h2>${K.n}</h2><p>${key==='wit'?'ვინ რა დაწერა ბრძოლაზე? იცანი ავტორი!':'მეფემ უნდა გადაწყვიტოს. რას იზამდი დავითის ადგილას?'}</p><em class="src">${key==='wit'?'აზრით გადმოცემული, არა სიტყვასიტყვით':'მატიანე წერს'}</em><button class="go">დაწყება</button></div>`);G.pic=K.p;G.pt=0;fit(ov.querySelector('h2'),64);$('splash').onclick=()=>{horn();go()}}
+const PG={end:chEnd,lip:()=>judge(LIP,'lip'),wit:()=>judge(WIT,'wit'),quiz:()=>quiz(),result:()=>result()};
+const STEPS=ST.map(s=>s[0]==='>'?()=>play(s.slice(1)):s[0]==='#'?PG[s.slice(1)]:()=>story(s==='c3'&&G.dir?'c3d':s));
 function play(a,fast){const K=ACT[a];G.act=a;G.t=0;G.tl=0;G.talk=null;G.show=null;G.moto=null;A=null;G.parts=[];G.fx=[];G.wait=null;if(a!=='camp')G.toast=null;G.scene='play';G.run=false;hudK='';K.init();hud.hidden=false;hornB.hidden=!HORN.has(a);setHud(Z&&SHOOT.has(a)?Z.P.hp:0,Z&&SHOOT.has(a)?Z.max:0,0);const go=()=>{wake();clear();G.scene='play';hud.hidden=false;if(HORN.has(a))hornB.hidden=false;G.run=true};if(fast||!K.cap)return go();
-  hud.hidden=hornB.hidden=true;const foeS=a==='boss';if(foeS)G.scene='foe';show(`<div id="splash" class="${foeS?'foe':''}">${foeS?`<h2>${K.n}</h2><div><p>${K.hint}</p><button class="go">შებრძოლება</button></div>`:`${G.solo?'':`<span class="cap" aria-hidden="true">${K.cap}</span>`}<h2>${K.n}</h2><p>${K.hint}</p>${a==='gather'||a==='enduro'?'':'<svg class="hand" viewBox="0 0 120 56" aria-hidden="true"><path d="M14 28h92M14 28l10-8M14 28l10 8M106 28l-10-8M106 28l-10 8" fill="none" stroke="#c39a56" stroke-width="3"/><circle cx="60" cy="28" r="13" fill="#efe1bb"><animate attributeName="cx" values="34;86;34" dur="1.8s" repeatCount="indefinite"/></circle></svg>'}<button class="go">დაწყება</button>`}</div>`);fit(ov.querySelector('h2'),foeS?100:64);$('splash').onclick=()=>{horn();go()}}
+  hud.hidden=hornB.hidden=true;const foeS=a==='boss';if(foeS)G.scene='foe';show(`<div id="splash" class="${foeS?'foe':''}">${foeS?`<h2>${K.n}</h2><div><p>${K.hint}</p><button class="go">შებრძოლება</button></div>`:`${G.solo?'':`<span class="cap" aria-hidden="true">${K.cap}</span>`}<h2>${K.n}</h2><p>${K.hint}</p>${K.m&&!G.solo?`<em class="src">${SRC[K.m]}</em>`:''}${['gather','enduro','train','read','raid','ertsu','two'].includes(a)?'':'<svg class="hand" viewBox="0 0 120 56" aria-hidden="true"><path d="M14 28h92M14 28l10-8M14 28l10 8M106 28l-10-8M106 28l-10 8" fill="none" stroke="#c39a56" stroke-width="3"/><circle cx="60" cy="28" r="13" fill="#efe1bb"><animate attributeName="cx" values="34;86;34" dur="1.8s" repeatCount="indefinite"/></circle></svg>'}<button class="go">დაწყება</button>`}</div>`);fit(ov.querySelector('h2'),foeS?100:64);$('splash').onclick=()=>{horn();go()}}
 function lose(){G.run=false;G.wait=null;G.talk=null;nope();snd('crow',.6);const a=G.act;G.toast=null;G.parts=[];G.fx=[];hud.hidden=hornB.hidden=true;if(a==='endless')return endOver();if(G.solo)return soloEnd(false);G.scene='lose';G.help++;save();show(`<div class="sheet"><h2>კიდევ სცადე</h2><p>${ACT[a].lose||(a==='sneak'?'დაგინახეს! ბუჩქში დაიმალე.':'ახლა მეტი სიცოცხლე გექნება.')}</p><button class="go" id="a">კიდევ ერთხელ</button><button class="txt" id="b">მთავარი გვერდი</button></div>`);$('a').onclick=()=>{horn();play(a,true)};$('b').onclick=home}
 const QZ=[[['რომელ წელს იყო დიდგორის ბრძოლა?','1121','1221'],['რამდენი იყო დავითის ჯარი?','56 000','600 000'],['ვინ იმალებოდა მთის უკან?','დემეტრე','ილღაზი']],
  [['ვინ სარდლობდა მოწინააღმდეგეს?','ილღაზი','თემურლენგი'],['რომელი ქალაქი აიღო დავითმა 1122-ში?','თბილისი','ბათუმი'],['რამდენ ხანში გადაწყდა ბრძოლა?','3 საათში','3 კვირაში']],
  [['ვინ გადმოვიდა კავკასიიდან 1118-ში?','ყივჩაღები','ფრანკები'],['რა ჰქვია მეფის რჩეულ მხედრებს?','მონასპა','თავადები'],['რა უწოდა მატიანემ გამარჯვებას?','ძლევაჲ საკვირველი','დიდი ხაფანგი']]];
-function quiz(){let i=0;G.quiz=0;A=null;G.parts=[];G.ty=G.tv=H*.6;G.scene='story';G.pic='gel';G.run=false;hud.hidden=hornB.hidden=true;const go=()=>{const q=QZ[G.lv][i],o=[1,2].sort(()=>Math.random()-.5);show(`<div id="quiz"><h2>${q[0]}</h2>${o.map(j=>`<button class="opt" data-j="${j}">${q[j]}</button>`).join('')}</div>`);ov.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.j==='1';ov.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.j==='1')x.classList.add('ok');else if(x===b)x.classList.add('no')});if(ok){G.quiz++;G.score+=300;good()}else nope();setTimeout(()=>{if(!ov.querySelector('#quiz'))return;++i<3?go():next()},ok?750:1400)})};go()}
-function result(back){G.scene='win';G.run=false;hud.hidden=hornB.hidden=true;const s=G.score,rec=back===true?G.rec:s>best;G.rec=rec;if(s>best){best=s;try{localStorage.setItem('didgori-best',s)}catch(e){}}const st=(snd('win',.8),snd('applause',.6,{d:.4}),award('win'),G.lv===2&&award('hard'),G.quiz===3&&award('quiz'),0)||[[1,'დიდგორი მოიგე'],[G.hits<=8,'8 დარტყმაზე მეტი არ მიგიღია'],[G.quiz>1,'2 სწორი პასუხი მაინც']],n=st.filter(x=>x[0]).length;if(back!==true){G.apt=army([60,100,150][G.lv]);G.chl=chL('story',s);count('fin')}
-  show(`<div class="sheet"><span class="big">${s.toLocaleString('ru-RU')}</span><p>${rec?'ახალი რეკორდი! ':''}დონე: ${LV[G.lv]}</p><div class="stars">${st.map(x=>`<span class="${x[0]?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500l3.200 6.800 7.300 1-5.300 5.200 1.300 7.400L12 18.300l-6.500 3.600 1.300-7.400L1.500 9.300l7.300-1z"/></svg>${x[1]}</span>`).join('')}</div>${G.chl||''}${shB('go')}${armyB(G.apt)}<button class="opt" id="gm">თამაშები</button><div class="two"><button class="txt" id="hs">ისტორია</button><button class="txt" id="ag">მთავარი გვერდი</button></div>${instB()}</div>`);armyGo(()=>result(true));instGo();$('gm').onclick=games;
-  $('ag').onclick=home;$('hs').onclick=()=>hist(()=>result(true));poster(s.toLocaleString('ru-RU'),`დიდგორის ბრძოლა. ვარსკვლავი: ${n}/3`);shGo(lang==='en'?`Didgori 1121: ${s} points, ${n}/3 stars. Can you beat me?`:`დიდგორი 1121: ${s} ქულა, ${n}/3 ვარსკვლავი. შენ რამდენს მოაგროვებ?`,link('c/',`story.${s}.${G.lv}`))}
+const QC=[[['რამდენი წლის გამეფდა დავითი?','16','30'],['ვინ გაზარდა დავითი?','გიორგი ჭყონდიდელმა','ილღაზიმ'],['რა დაემართა ქუთაისს 1080 წელს?','დაიწვა','დედაქალაქი გახდა']],
+ [['რამდენი ცხენი მოუკლეს მეფეს ერწუხთან?','სამი','არცერთი'],['როდის შეწყვიტა დავითმა ხარკის გადახდა?','1099','1125'],['ვინ უღალატა მეფეს?','ლიპარიტმა','დემეტრემ']]];
+function quiz(){const QP=[...QZ[G.lv],...(CB[G.lv][0]?QC[0]:[]),...(CB[G.lv][1]?QC[1]:[])].map(q=>[Math.random(),q]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);let i=0;G.quiz=0;A=null;G.parts=[];G.ty=G.tv=H*.6;G.scene='story';G.pic='gel';G.run=false;hud.hidden=hornB.hidden=true;const go=()=>{const q=QP[i],o=[1,2].sort(()=>Math.random()-.5);show(`<div id="quiz"><h2>${q[0]}</h2>${o.map(j=>`<button class="opt" data-j="${j}">${q[j]}</button>`).join('')}</div>`);ov.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.j==='1';ov.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.j==='1')x.classList.add('ok');else if(x===b)x.classList.add('no')});if(ok){G.quiz++;G.score+=300;good()}else nope();setTimeout(()=>{if(!ov.querySelector('#quiz'))return;++i<3?go():next()},ok?750:1400)})};go()}
+function result(back){G.scene='win';G.run=false;hud.hidden=hornB.hidden=true;if(back!==true)chDone(3);const s=total(),rec=back===true?G.rec:s>best;G.rec=rec;if(s>best){best=s;try{localStorage.setItem('didgori-best',s)}catch(e){}}const st=(snd('win',.8),snd('applause',.6,{d:.4}),G.quiz===3&&award('quiz'),0)||[[CB[G.lv].every(x=>x),'ოთხივე თავი გაიარე'],[G.quiz>1,'2 სწორი პასუხი მაინც'],[G.lv>0,'საშუალო ან რთული დონე']],n=st.filter(x=>x[0]).length;if(back!==true){G.apt=army([60,100,150][G.lv]);G.chl=chL('story',s);count('fin')}
+  show(`<div class="sheet"><span class="big">${s.toLocaleString('ru-RU')}</span><p>${rec?'ახალი რეკორდი! ':''}ოთხი თავის ქულა. დონე: ${LV[G.lv]}</p>${CB[G.lv].every(x=>x)?'':'<p class="hey">ყველა თავი ჯერ არ გაგივლია!</p>'}<div class="stars">${st.map(x=>`<span class="${x[0]?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500l3.200 6.800 7.300 1-5.300 5.200 1.300 7.400L12 18.300l-6.500 3.600 1.300-7.400L1.500 9.300l7.300-1z"/></svg>${x[1]}</span>`).join('')}</div>${G.chl||''}${shB('go')}${armyB(G.apt)}<button class="opt" id="cs">თავები</button><button class="opt" id="gm">თამაშები</button><div class="two"><button class="txt" id="hs">ისტორია</button><button class="txt" id="ag">მთავარი გვერდი</button></div>${instB()}</div>`);armyGo(()=>result(true));instGo();$('gm').onclick=games;
+  $('cs').onclick=chaps;$('ag').onclick=home;$('hs').onclick=()=>hist(()=>result(true));poster(s.toLocaleString('ru-RU'),`დიდგორის ბრძოლა. ვარსკვლავი: ${n}/3`);shGo(lang==='en'?`Didgori 1121: ${s} points, ${n}/3 stars. Can you beat me?`:`დიდგორი 1121: ${s} ქულა, ${n}/3 ვარსკვლავი. შენ რამდენს მოაგროვებ?`,link('c/',`story.${s}.${G.lv}`))}
 function home(){clearInterval(tlT);TL=null;if(SRV()&&TB)getTB();Object.assign(G,{i:0,solo:0,scene:'home',run:false,act:'',score:0,bon:0,hits:0,quiz:0,pow:1,help:0,parts:[],fx:[],mud:[],show:null,moto:null,toast:null,talk:null,wait:null});A=null;hud.hidden=hornB.hidden=true;
   show(`<div id="home"><div><h1 id="tt">დიდგორი</h1><div id="strip"><b>1121</b><span lang="ka" title="დიდგორი ასომთავრულად">ႣႨႣႢႭႰႨ</span><b>12.08</b></div></div><div id="menu"><div id="lv" role="group" aria-label="დონე">${LV.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===G.lv}">${l}</button>`).join('')}</div><div id="go1"></div><div class="modes"><button class="opt gmb${dayDone()?'':' hot'}" id="dy">დღის გამოცანა<small>${dayDone()?`${DL.res.filter(x=>x).length} / 5${DL.s>1?', '+inRow(DL.s):''}`:`#${dayN()}, 1 წუთი`}</small></button><button class="opt gmb" id="wr">ვინ იქნებოდი?<small>ჩასვი შენი ფოტო</small></button><button class="opt gmb" id="gm">თამაშები<small>${MINI.length} მინი თამაში</small></button><button class="opt gmb" id="ku">კუთხეები<small>${kuL()}</small></button></div><div class="three"><button class="txt" id="me">კოლექცია ${mine.length+cards.length}/${MD.length+CARDS.length}</button><button class="txt" id="hs">ისტორია</button><button class="txt" id="la" lang="${lang==='en'?'ka':'en'}">${lang==='en'?'ქართ':'English'}</button></div></div></div>`);if(lang==='en')$('la').textContent='ქართული';fitT();$('gm').onclick=()=>{wake();drum(.3);games()};$('dy').onclick=()=>{wake();drum(.3);timeline('day')};$('wr').onclick=()=>{drum(.3);who()};$('ku').onclick=()=>{wake();drum(.3);regions()};$('me').onclick=()=>medals(0);$('la').onclick=()=>{setLang(lang==='en'?'ka':'en');home()};
-  ov.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{G.lv=+b.dataset.l;try{localStorage.setItem('didgori-lv',G.lv)}catch(e){}ov.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));go1();drum(.2)});const go1=()=>{const t=where.s(),b=$('go1');b.className=t?'cont':'';b.innerHTML=t?more('ct',t)+'<button class="opt" id="st">ახალი თამაში</button>':'<button class="go" id="st">თამაში</button>';tr(b);$('st').onclick=begin;if(t)$('ct').onclick=()=>{wake();horn();fresh();Object.assign(G,SV.s[G.lv]);STEPS[G.i]()}};go1();$('hs').onclick=()=>hist(home)}
+  ov.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{G.lv=+b.dataset.l;try{localStorage.setItem('didgori-lv',G.lv)}catch(e){}ov.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));go1();drum(.2)});const go1=()=>{const t=where.s(),b=$('go1');b.className=t?'cont':'';b.innerHTML=t?more('ct',t)+'<button class="opt" id="st">თავები</button>':'<button class="go" id="st">თამაში</button>';tr(b);$('st').onclick=begin;if(t)$('ct').onclick=()=>{wake();horn();fresh();Object.assign(G,SV.s[G.lv]);STEPS[G.i]()}};go1();$('hs').onclick=()=>hist(home)}
 function fitT(){const h=$('tt');if(!h)return;h.style.cssText='font-size:100px;display:inline-block';const w=h.offsetWidth,b=$('strip').offsetWidth,f=100*b/w,S=Math.min(1.75,innerHeight*.21/f);h.style.cssText=`font-size:${f}px;transform:scaleY(${S});height:${f*S*.93}px;line-height:.98`}
 document.fonts?.ready.then(fitT);document.fonts?.addEventListener?.('loadingdone',fitT);
 
@@ -886,10 +1210,10 @@ const shGo=(t,u)=>{$('cp').onclick=()=>share(t,u);$('im').onclick=()=>pict(shotF
 
 /* --- a friend's score in the link: ?s=game.score.level --- */
 let CG=null;
-const PLAYS=['drum','siege','build','duel','endless','enduro','story','line'],pName=a=>a==='story'?'დიდგორის ბრძოლა':a==='line'?'დროის ხაზი':ACT[a].n;
+const PLAYS=['ertsu','deme','raid','read','flee','drum','siege','build','duel','endless','enduro','story','line'],pName=a=>a==='story'?'დიდგორის ბრძოლა':a==='line'?'დროის ხაზი':ACT[a].n;
 function chL(a,v){if(!CG||CG.a!==a)return'';const n=a==='enduro'?CG.n:num(CG.n);if(a==='enduro'?v>=CG.n:v>CG.n){CG=null;award('chal');return`<p class="hey">${lang==='en'?`You beat your friend's ${n}!`:`აჯობე! მეგობარს ${n} ჰქონდა.`}</p>`}return`<p class="hey">${lang==='en'?`Your friend has ${n}. Try again!`:`მეგობარს ${n} აქვს. კიდევ სცადე!`}</p>`}
 const inRow=n=>lang==='en'?`${n} days in a row`:`ზედიზედ ${n} დღე`;
-function chPage(){count('ch');G.lv=CG.lv;show(`<div class="sheet"><p class="hey">მეგობარი გიწვევს</p><span class="big">${CG.a==='enduro'?CG.n:num(CG.n)}</span><p>${pName(CG.a)}. ${CG.a==='line'?'':'დონე: '+LV[CG.lv]+'. '}აჯობებ?</p><button class="go" id="a">მივიღე გამოწვევა</button><button class="txt" id="b">მთავარი გვერდი</button></div>`);$('a').onclick=()=>{wake();horn();fresh();const a=CG.a;if(a==='story'){count('story');STEPS[0]()}else if(a==='line')timeline('line');else{G.solo=a==='endless'||a==='enduro'?0:1;play(a)}};$('b').onclick=home}
+function chPage(){count('ch');G.lv=CG.lv;show(`<div class="sheet"><p class="hey">მეგობარი გიწვევს</p><span class="big">${CG.a==='enduro'?CG.n:num(CG.n)}</span><p>${pName(CG.a)}. ${CG.a==='line'?'':'დონე: '+LV[CG.lv]+'. '}აჯობებ?</p><button class="go" id="a">მივიღე გამოწვევა</button><button class="txt" id="b">მთავარი გვერდი</button></div>`);$('a').onclick=()=>{wake();horn();fresh();const a=CG.a;if(a==='story')chaps();else if(a==='line')timeline('line');else{G.solo=a==='endless'||a==='enduro'?0:1;play(a)}};$('b').onclick=home}
 
 /* --- totals on the server (api.php): only regions and counters, nothing about a single player --- */
 // name; the order is the same as in api.php and stats.php
@@ -919,7 +1243,7 @@ function kuRows(){const e=$('kl');if(!e)return;const r=rank(),m=Math.max(1,r[0][
 /* --- the time line: put events in order. Every day the same six for everybody, one try --- */
 const DAY0=20817; // day 1 = 31 December 2026, a new day starts at midnight in Tbilisi
 const dayN=()=>Math.floor((Date.now()+144e5)/864e5)-DAY0,toNext=()=>864e5-(Date.now()+144e5)%864e5;
-const needDays=()=>window.DAYS?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='days.js?v=13';s.onload=()=>window.DAYS?r():j();s.onerror=j;document.head.append(s)});
+const needDays=()=>window.DAYS?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='days.js?v=14';s.onload=()=>window.DAYS?r():j();s.onerror=j;document.head.append(s)});
 const gapY=y=>y>1950?8:y>1800?12:y>1400?20:y>500?30:60,apart=(a,b)=>Math.abs(a[0]-b[0])>=gapY(Math.min(a[0],b[0]));
 // 21 days use 63 Georgian and 63 other events once, then they are mixed again. New events go to the end of days.js only between two rounds
 function dayEv(n){const D=window.DAYS,per=21,q=rnd(977+Math.floor((n-1)/per)*7919),mix=a=>{for(let i=a.length-1;i>0;i--){const j=q()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};q();const L2=[1,0].map(g=>mix(D.map((e,i)=>i).filter(i=>D[i][1]===g)));let p=[];
@@ -994,10 +1318,10 @@ function photo(f,then){const u=URL.createObjectURL(f),i=new Image();i.onload=()=
 const COLD=[[0,()=>{Z.P.fire=4;for(let i=0;i<4;i++)foe('lancer',W-20+i*22,H*.48+i*46)}],[.3,()=>toast('გადაასრიალე თითი!')],[1.5,()=>{for(let i=0;i<4;i++)foe('lancer',W+30+i*20,H*.55+i*40)}],[2.4,()=>{for(let i=0;i<3;i++)foe('archer',W+30+i*30,H*.45+i*70);Z.K.push({k:'fire',x:W-60,y:Z.P.y,t:0})}],[3.2,()=>{for(let i=0;i<4;i++)foe('spear',W+40+i*34,H*.45+i*46)}],[4.6,()=>talk('mon','მეფეო, ბევრნი არიან!')],[5,()=>stampede(1)],[6.4,()=>{Z.K.push({k:'kip',x:W-60,y:Z.P.y,t:0})}],[7,()=>{for(let i=0;i<5;i++)foe(i%2?'archer':'lancer',W+30+i*30,rand(top(),H-40))}],[8.6,()=>{foe('heavy',W+40,H*.6);rain(7)}],[9.6,motoRun],[10.6,()=>{for(let i=0;i<14;i++)foe('lancer',W+30+(i%4)*36+rand(0,20),top()+(i+.5)*(H-top()-20)/14,{v:210})}]];
 ACT.cold={init(){arena('ride');G.pow=3;Z.P.inv=99;Z.horn=0;hornB.hidden=true},
  spawn(){while(Z.ev<COLD.length&&G.t>=COLD[Z.ev][0])COLD[Z.ev++][1]()},
- up(d){music(d,.125,true);Z.P.inv=Math.max(Z.P.inv,2);Z.P.hp=Z.max;shooter(d);if(!G.run)return;setHud(0,0,G.t/12.6);Z.horn=0;hornB.classList.remove('on');if(G.t>12.6&&!Z.over){Z.over=1;Z.Q=[];Z.B=[];G.stop=2.6;G.flash=.12;G.shake=.4;snd('whinny',.6);horn();toast('ეს როგორ დაიწყო?',1);G.toast.l=1.37;G.wait={t:.36,f:()=>{G.run=false;fresh();G.mud=[];STEPS[0]()}}}},
+ up(d){music(d,.125,true);Z.P.inv=Math.max(Z.P.inv,2);Z.P.hp=Z.max;shooter(d);if(!G.run)return;setHud(0,0,G.t/12.6);Z.horn=0;hornB.classList.remove('on');if(G.t>12.6&&!Z.over){Z.over=1;Z.Q=[];Z.B=[];G.stop=2.6;G.flash=.12;G.shake=.4;snd('whinny',.6);horn();toast('ეს როგორ დაიწყო?',1);G.toast.l=1.37;G.wait={t:.36,f:()=>{G.run=false;fresh();G.mud=[];chaps(1)}}}},
  draw:drawShooter,drag:dragHero,space(){}};
 const newbie=()=>!best&&!SV.s.some(x=>x)&&!store('cold');
-function begin(){wake();horn();count('story');fresh();if(newbie()){store('cold',1);return play('cold')}STEPS[0]()}
+function begin(){wake();horn();fresh();if(newbie()){store('cold',1);return play('cold')}chaps()}
 
 /* --- where the visitor comes from: a challenge, the daily puzzle, a video --- */
 function arrive(){if(!SRV())return;const q=new URLSearchParams(location.search),p=location.pathname,d=dayN(),v=store('vis'),e=['v'];if(v==null)e.push(best||SV.s.some(x=>x)?'r':'n');else if(v!==d)e.push('r');store('vis',d);
@@ -1012,6 +1336,9 @@ const instB=()=>window.inst?'<button class="txt" id="ins">დააყენე 
 const HI=[
  ['win','1121','12 აგვისტოს, თბილისიდან 40 კილომეტრში, საქართველოს ბედი ერთ დღეში შეიცვალა.','<p>10 აგვისტოს კოალიცია დიდგორსა და მანგლისთან დაბანაკდა. 11-ში დავითი მცხეთიდან ნიჩბისის ხეობით წავიდა. 12-ში ბრძოლა იყო.</p><p>გოტიე კანცლერი წერს, რომ დავითმა ხეობის გასასვლელი ტოტებით ჩაკეტა. უკან დასახევი გზა აღარ იყო.</p><p>მატიანემ გამარჯვებას „ძლევაჲ საკვირველი“ უწოდა. დიდგორობას დღესაც 12 აგვისტოს აღნიშნავენ. ველზე მოქანდაკე მერაბ ბერძენიშვილის მემორიალი დგას.</p>'],
  ['kut','16','წლის იყო დავითი, როცა გამეფდა. დიდგორისას უკვე 48-ის იქნებოდა.','<p>დავით IV აღმაშენებელი 1073 წელს დაიბადა. 1089-ში მამამ, გიორგი მეორემ, ტახტი დაუთმო. დავითი დაახლოებით 16 წლის იყო. 1099-ში სელჯუკებს ხარკი აღარ გადაუხადა. გარდაიცვალა 1125 წელს და გელათშია დაკრძალული.</p>'],
+ ['burn','1080','სელჯუკებმა ქუთაისი დაწვეს. დავითი მაშინ 7 წლის იყო.','<p>ქართულ ისტორიაში ამ დროს „დიდი თურქობა“ ჰქვია. მემატიანე წერს, რომ ხალხი მთებში გაიქცა და ბევრი სიცივემ და შიმშილმა იმსხვერპლა. 1088 წელს თმოგვის მიწისძვრაც დაემატა.</p><p>ბავშვობაზე წყაროები ცოტას ამბობენ. ვიცით, რომ გიორგი ჭყონდიდელმა გაზარდა. ვარჯიში, წიგნის გაკვეთილი და ღამის გზა მთაში ჩვენ წარმოვიდგინეთ.</p>'],
+ ['monk','24','ამდენჯერ წაიკითხა ერთი წიგნი, „სამოციქულო“, ერთ წელიწადში.','<p>ყოველი წაკითხვის მერე ბოლოში ნიშანს სვამდა. მემატიანემ ნიშნები დათვალა. ლაშქრობაში პატარა ბიბლიოთეკა დაჰქონდა, ჯორებით და აქლემებით.</p><p>ქართულს სამი დამწერლობა აქვს: ასომთავრული, ნუსხური და მხედრული. დღეს მხედრულით ვწერთ. თამაშში ასომთავრული ასოებია.</p>'],
+ ['ert','3 ცხენი','მოუკლეს მეფეს ერწუხთან, 1104 წელს. ბრძოლა მეოთხეზე დაასრულა.','<p>დავითმა განძის ათაბაგის ჯარი დაამარცხა და კახეთ-ჰერეთი შემოიერთა. მემატიანე წერს, რომ სხვა მეთაურებივით ჯარის უკან არ იდგა.</p><p>მანამდე, 1093 წელს, ლიპარიტ ბაღვაში დააპატიმრა, მერე აპატია, ახალი ღალატის მერე კი ბიზანტიაში გააძევა. 1103-ში რუის-ურბნისის კრება მოიწვია. დააარსა სააჯო კარი, სადაც ჩაგრულს შეეძლო ეჩივლა.</p>'],
  ['pass','56 000','კაცი იდგა დავითის მხარეს, და არა მარტო ქართველები.','<p>ქართველებში იყო მონასპა, მეფის დაახლოებით 5 000 რჩეული მხედარი. ზოგი წყარო სომხებსაც ახსენებს.</p><p>ყივჩაღები სტეპის მხედრები იყვნენ. დავითის ცოლი გურანდუხტი მათი მთავრის, ათრაქას, ქალიშვილი იყო. 1118 წელს დაახლოებით 40 000 ოჯახი ჩამოსახლდა.</p>',bar([['ქართველები','40 000',40],['ყივჩაღები','15 000',15],['ალანები (ოსები)','500',.5],['ფრანკები','100-დან 500-მდე',.4]].map(x=>[...x,1]))],
  ['camp','რამდენი?','მოწინააღმდეგის რიცხვზე წყაროები დღემდე კამათობენ.','<p>ისტორიკოსი მიქაბერიძე დიდ რიცხვებს გადაჭარბებულად მიიჩნევს. წყაროების უმეტესობით, მოწინააღმდეგე მაინც ბევრად მეტი იყო.</p>',bar([['დავითის ჯარი','56 000',56,1],['არაბული წყაროები','30 000',30],['ქართველი ისტორიკოსები','100 000-დან 250 000-მდე',250],['სმბატ სპარაპეტი','400 000',400],['მათე ედესელი, გოტიე','დაახლ. 600 000',600]])],
  ['chaos','200','მხედარმა თავი გადამრბენლად მოაჩვენა. მერე მოულოდნელად დაარტყა.','<p>ამ ხრიკს წყაროები სხვადასხვანაირად ჰყვებიან. ზოგი 200 მხედარს ახსენებს. იბნ ალ-ასირი ყივჩაღთა პატარა რაზმზე წერს. გოტიე კანცლერი კი 200 ფრანკზე, რომლებიც ჯარს წინ მიუძღოდნენ.</p>'],
@@ -1019,17 +1346,18 @@ const HI=[
  ['prince','დემეტრე','მეფის შვილი მთის უკან იმალებოდა და გვერდიდან დაარტყა.','<p>რომელი ფრთა ვის ჰქონდა, მარცხენა თუ მარჯვენა, ამაზე წყაროები არ თანხმდება. დემეტრე მოგვიანებით გამეფდა, როგორც დემეტრე პირველი.</p>'],
  ['chase','3 საათი','ეყო ბრძოლის ბედს. დევნა კი დღეობით გაგრძელდა.','<p>დევნა ერთი წყაროთი სამ დღეს გაგრძელდა, მეორით რვას. ქართველების დანაკარგი უცნობია. ძველი ქრონიკები მოწინააღმდეგის 400 000 დაღუპულს ახსენებენ, თურქული წყაროები კი ათიათასობით დაღუპულსა და 4 000 ტყვეს.</p>'],
  ['tbil','1122','დავითმა თბილისი აიღო და დედაქალაქი ქუთაისიდან აქ გადმოიტანა.','<p>არაბული წყაროები წერენ, რომ აღებისას ქალაქი გაძარცვეს. მოგვიანებით დავითმა მუსლიმებსა და ებრაელებს გადასახადი შეუმცირა. დაიწყო საქართველოს ოქროს ხანა.</p>'],
- ['gel','თამაშია!','გუშაგები, საყვირი, დოლი, ქვის სატყორცნი, ორთაბრძოლა ილღაზთან და, რა თქმა უნდა, ენდუროს მრბოლელი ჩვენ მოვიგონეთ.','<p>ხმლების სცენები ნამდვილი მემორიალის ფოტოებითაა გაკეთებული. მთავარი თარიღები და რიცხვები წყაროებიდანაა. გმირების სიტყვები, მზვერავი, ტალღები, ნივთები და ქულები გამოგონილია. ნახატები AI-ით შეიქმნა: დროშები, ტანსაცმელი და შენობები მხატვრულია. ფრანკის ასეთი ჩაფხუტი, მაგალითად, უფრო გვიან გაჩნდა.</p><p>დროის ხაზი: „დაახლ.“ და ნიშანი ~ ნიშნავს, რომ ზუსტი წელი უცნობია ან წყაროები კამათობენ.</p><p>საიტი მხოლოდ საერთო რიცხვებს ითვლის: რამდენჯერ ითამაშეს და რამდენი ქულა აქვს კუთხეს. სახელს არ ვინახავთ. შენი ფოტო ტელეფონიდან არსად იგზავნება.</p><p>თამაშის ვერსია: 6.2</p><p>წყაროები: <a href="https://en.wikipedia.org/wiki/Battle_of_Didgori">Wikipedia: Didgori</a>, <a href="https://en.wikipedia.org/wiki/David_IV_of_Georgia">David IV</a>, <a href="https://georgianencyclopedia.ge/ka/form_eng/692">Georgian Encyclopedia</a>, <a href="https://warhistory.org/2018/05/15/battle-of-didgori-1121/">WarHistory</a>, <a href="https://www.thecollector.com/battle-didgori-kingdom-georgia-seljuks/">TheCollector</a>, <a href="https://en.wikipedia.org/wiki/Siege_of_Tbilisi_(1122)">Tbilisi 1122</a>, <a href="https://whc.unesco.org/en/list/710/">UNESCO: Gelati</a></p>']];
+ ['gel','თამაშია!','გუშაგები, საყვირი, დოლი, ქვის სატყორცნი, ორთაბრძოლა ილღაზთან, ვარჯიში და, რა თქმა უნდა, ენდუროს მრბოლელი ჩვენ მოვიგონეთ.','<p>ხმლების სცენები ნამდვილი მემორიალის ფოტოებითაა გაკეთებული. მთავარი თარიღები და რიცხვები წყაროებიდანაა. გმირების სიტყვები, მზვერავი, ტალღები, ნივთები და ქულები გამოგონილია. ნახატები AI-ით შეიქმნა: დროშები, ტანსაცმელი და შენობები მხატვრულია. ფრანკის ასეთი ჩაფხუტი, მაგალითად, უფრო გვიან გაჩნდა.</p><p>დროის ხაზი: „დაახლ.“ და ნიშანი ~ ნიშნავს, რომ ზუსტი წელი უცნობია ან წყაროები კამათობენ.</p><p>საიტი მხოლოდ საერთო რიცხვებს ითვლის: რამდენჯერ ითამაშეს და რამდენი ქულა აქვს კუთხეს. სახელს არ ვინახავთ. შენი ფოტო ტელეფონიდან არსად იგზავნება.</p><p>თამაშის ვერსია: 7.0</p><p>წყაროები: <a href="https://en.wikipedia.org/wiki/Battle_of_Didgori">Wikipedia: Didgori</a>, <a href="https://en.wikipedia.org/wiki/David_IV_of_Georgia">David IV</a>, <a href="https://georgianencyclopedia.ge/ka/form_eng/692">Georgian Encyclopedia</a>, <a href="https://warhistory.org/2018/05/15/battle-of-didgori-1121/">WarHistory</a>, <a href="https://www.thecollector.com/battle-didgori-kingdom-georgia-seljuks/">TheCollector</a>, <a href="https://en.wikipedia.org/wiki/Great_Turkish_Invasion">1080</a>, <a href="https://mematiane.ge/product-details.php?id=4678&amp;lang=ge">ერწუხი 1104</a>, <a href="https://dspace.uni.lodz.pl/bitstream/handle/11089/42632/15-23_Narimanishvili.pdf">Narimanishvili: Ilghazi</a>, <a href="https://en.wikipedia.org/wiki/Siege_of_Tbilisi_(1122)">Tbilisi 1122</a>, <a href="https://whc.unesco.org/en/list/710/">UNESCO: Gelati</a></p>']];
 // Donation link: put the address between the quotes and the button starts to work. While it is empty, the page says „მალე“.
 const DONATE='';
 const credit=()=>`<div class="by"><a href="https://ramstart.com/" target="_blank" rel="noopener"><small>თამაში შექმნა</small><b>RAMSTART</b><i>ramstart.com</i></a>${DONATE?`<a class="don" href="${DONATE}" target="_blank" rel="noopener">მხარი დაუჭირე თამაშს</a>`:'<span class="don off">მხარი დაუჭირე თამაშს<small>მალე</small></span>'}</div>`;
-function hist(back){show(`<div id="hist"><div class="deck" tabindex="0">${HI.map((h,i)=>`<section class="slide"><div class="im${h[4]?' low':''}" style="background-image:url(art/${h[0]}.webp?v=13);background-position:${FX[h[0]][0]*100}% ${h[0]==='foe'?62:40}%"></div><div class="in"><span class="big">${h[1]}</span><p>${h[2]}</p>${h[4]||''}<details><summary>მეტი</summary>${h[3]}</details>${i===HI.length-1?credit():''}</div></section>`).join('')}</div><nav><button id="pv">წინა</button><b id="no">1 / ${HI.length}</b><button id="nxt">შემდეგი</button></nav></div>`);
+function hist(back){show(`<div id="hist"><div class="deck" tabindex="0">${HI.map((h,i)=>`<section class="slide"><div class="im${h[4]?' low':''}" style="background-image:url(art/${h[0]}.webp?v=14);background-position:${FX[h[0]][0]*100}% ${h[0]==='foe'?62:40}%"></div><div class="in"><span class="big">${h[1]}</span><p>${h[2]}</p>${h[4]||''}<details><summary>მეტი</summary>${h[3]}</details>${i===HI.length-1?credit():''}</div></section>`).join('')}</div><nav><button id="pv">წინა</button><b id="no">1 / ${HI.length}</b><button id="nxt">შემდეგი</button></nav></div>`);
   const d=ov.querySelector('.deck'),at=()=>Math.round(d.scrollLeft/d.clientWidth),go=i=>(snd('page',.9),i<0||i>=HI.length)?back():d.scrollTo({left:i*d.clientWidth,behavior:calm?'auto':'smooth'}),lab=()=>{const i=at();$('no').textContent=`${i+1} / ${HI.length}`;$('pv').textContent=L(i?'წინა':'დახურვა');$('nxt').textContent=L(i===HI.length-1?'დახურვა':'შემდეგი')};d.querySelectorAll('.big').forEach(e=>fit(e,86));d.onscroll=lab;lab();$('pv').onclick=()=>go(at()-1);$('nxt').onclick=()=>go(at()+1);d.focus({preventScroll:true});ov.onkeydown=e=>{if(!$('hist'))return;if(e.key==='ArrowRight')go(at()+1);if(e.key==='ArrowLeft')go(at()-1);if(e.key==='Escape')back();if(e.key.startsWith('Arrow'))e.preventDefault()}}
 
 /* ================= loop ================= */
 function size(){const r=app.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,[2,1.25,1][LQ]),o=H;if(r.width<10)return;sc=r.width/W;H=r.height/sc;cv.width=r.width*q;cv.height=r.height*q;ground=null;fitT();if(Z&&Math.abs(o-H)>1){const k=H/o;for(const L of[Z.E,Z.D,Z.K,Z.A,Z.S,Z.B])for(const e of L)e.y*=k;Z.P.y*=k;Z.P.ty*=k}if(G.act==='sneak'&&G.band&&Math.abs(o-H)>1){const k=H/o;[G.band,...G.pat,...G.bush].forEach(q=>q.y*=k)}}
 const ro=new ResizeObserver(size);ro.observe(app);
-function step(d){G.clock+=d;G.scr=0;spring('cx','cvx',d);spring('cy','cvy',d);spring('zm','zv',d,150,17);G.pt=(G.pt||0)+d;if(G.stop>0){G.stop-=d;d*=.15}if(G.run){G.t+=d;const w=G.wait;if(w&&(w.t-=d)<=0){G.wait=null;w.f()}else if(!w||Z&&Z.over&&SHOOT.has(G.act))ACT[G.act].up(d)}
+const LIVE=new Set(['flee','raid','ertsu','two','deme','read']);
+function step(d){G.clock+=d;G.scr=0;spring('cx','cvx',d);spring('cy','cvy',d);spring('zm','zv',d,150,17);G.pt=(G.pt||0)+d;if(G.stop>0){G.stop-=d;d*=.15}if(G.run){G.t+=d;const w=G.wait;if(w&&(w.t-=d)<=0){G.wait=null;w.f()}else if(!w||Z&&Z.over&&SHOOT.has(G.act)||LIVE.has(G.act))ACT[G.act].up(d)}
   G.parts=G.parts.filter(p=>fall(p,d));G.fx=G.fx.filter(f=>{f.x+=(f.vx-(f.wd?G.scr*f.wd:0))*d;f.y+=f.vy*d;return(f.t+=d)<f.l});G.mud=G.mud.filter(m=>{m.t+=d;return(m.l-=d)>0});if(G.show&&(G.show.t+=d)>9)G.show=null;engine(G.eng||0,G.engf||90);G.eng=0;if(G.toast&&(G.toast.l-=d)<0)G.toast=null;if(G.talk&&(G.talk.l-=d)<0)G.talk=null;if(G.scene==='story'){if(A)actUp(d);G.tv=(G.tv||H*.5)+((G.ty||H*.5)-(G.tv||H*.5))*Math.min(1,d*6)}G.punch=Math.max(0,(G.punch||0)-d*2.2);G.shake=Math.max(0,G.shake-d);G.flash=Math.max(0,G.flash-d)}
 function draw(){const k=cv.width/W,s=calm?0:Math.min(G.shake,.5)*15,T=G.clock,ox=s*.5*(Math.sin(T*71)+Math.sin(T*43+1.3))+(G.cx||0),oy=s*.5*(Math.sin(T*83+2)+Math.sin(T*37))+(G.cy||0);PL=0;c.setTransform(k,0,0,k,0,0);const cam=()=>{const z=1+Math.max(0,G.zm||0,Math.abs(ox)/200,Math.abs(oy)/(H*.45));c.setTransform(k*z,0,0,k*z,((1-z)*200+ox)*k,((1-z)*H*.55+oy)*k)};const n=G.scene;
   if(n==='home')still('cover',H,G.clock);else if(n==='foe')still('foe',H,G.clock);else if(n==='win'||n==='lose'||n==='moto'||n==='dusk')still(n,H*.62,G.clock);
@@ -1040,7 +1368,7 @@ function draw(){const k=cv.width/W,s=calm?0:Math.min(G.shake,.5)*15,T=G.clock,ox
   if(G.flash>0){c.setTransform(k,0,0,k,0,0);const q=c.createRadialGradient(200,H/2,H*.2,200,H/2,H*.62);q.addColorStop(0,'#ff200000');q.addColorStop(1,`rgba(255,40,10,${G.flash*2})`);c.fillStyle=q;c.fillRect(0,0,W,H)}}
 // on a slow phone the picture gets simpler by itself
 // the places have their own sound: wind, night, horses, battle, music
-const HEAR={swords:{wind:[.9],calm:[.3]},dusk:{wind:[.9],calm:[.35]},trib:{wind:[.35],calm:[.5]},pass:{wind:[1],cavalry:[.25],calm:[.3]},camp:{night:[1],calm:[.25]},council:{night:[1],calm:[.35]},march:{night:[.9],cavalry:[.22],calm:[.25]},riders:{cavalry:[.55],wind:[.4],war:[.3]},chaos:{battle:[.9],war:[.45]},prince:{cavalry:[.3],battle:[.35],war:[.4]},chase:{cavalry:[.7],battle:[.4],war:[.5]},tbil:{wind:[.9],calm:[.4]},monk:{night:[.35],calm:[.6]},gel:{calm:[.8]}},ENTER={swords:['crow',.4],riders:['whinny',.5],chaos:['charge',.6],chase:['charge',.7],monk:['fire',.7],camp:['whinny',.25]};
+const HEAR={burn:{night:[.5],battle:[.35],calm:[.3]},cave:{wind:[1],calm:[.4]},yard:{calm:[.8]},cas:{night:[1],war:[.25]},vil:{calm:[.8]},eq:{wind:[.7],calm:[.3]},ert:{war:[.5],cavalry:[.35]},swords:{wind:[.9],calm:[.3]},dusk:{wind:[.9],calm:[.35]},trib:{wind:[.35],calm:[.5]},pass:{wind:[1],cavalry:[.25],calm:[.3]},camp:{night:[1],calm:[.25]},council:{night:[1],calm:[.35]},march:{night:[.9],cavalry:[.22],calm:[.25]},riders:{cavalry:[.55],wind:[.4],war:[.3]},chaos:{battle:[.9],war:[.45]},prince:{cavalry:[.3],battle:[.35],war:[.4]},chase:{cavalry:[.7],battle:[.4],war:[.5]},tbil:{wind:[.9],calm:[.4]},monk:{night:[.35],calm:[.6]},gel:{calm:[.8]}},ENTER={swords:['crow',.4],riders:['whinny',.5],chaos:['charge',.6],chase:['charge',.7],monk:['fire',.7],camp:['whinny',.25]};
 let seenP='';function ambience(){const s=G.scene,a=G.act,run=G.run,w={};
   if(s==='story'){if(seenP!==G.pic&&SND.war){seenP=G.pic;const e=ENTER[G.pic];if(e)snd(e[0],e[1],{gap:2})}Object.assign(w,HEAR[G.pic]||{calm:[.6]});if(A&&A.q.fx==='hoof')w.gallop=[.9*(A.done?cl(1-(A.f||0)/6,.1,1):A.p)]}
   else if(s==='play'){seenP='';const k=run?1:.3;
@@ -1049,14 +1377,18 @@ let seenP='';function ambience(){const s=G.scene,a=G.act,run=G.run,w={};
     else if(a==='drum'){w.wind=[.25*k];if(run)w.cavalry=[.18]}
     else if(a==='siege'){w.wind=[.7*k];w.war=[.32*k];if(run)w.battle=[.2]}
     else if(a==='build'){w.calm=[.75*k];w.wind=[.15*k]}
+    else if(a==='flee'||a==='raid'){w.night=[.8*k];w.calm=[.3*k];if(run)w.war=[.35];if(a==='raid'&&run&&G.ra?.st==='run')w.gallop=[.6]}
+    else if(a==='read'){w.calm=[.7*k];w.night=[.4*k]}
+    else if(a==='train'){w.calm=[.7*k];if(run&&G.tn?.k===2&&!(G.tn.z>4))w.gallop=[.6]}
+    else if(a==='two'&&!G.tw?.ph){w.wind=[.6*k];w.calm=[.5*k];if(run&&G.tw?.mv>.3)w.cavalry=[.35]}
     else if(a==='enduro'){w.war=[.5*k,1.05];if(run)w.wind=[.3]}
     else{w.war=[.72*k,a==='duel'?1.07:a==='boss'?1.03:a==='endless'&&Z?1+Math.min(.12,.012*(Z.wave||0)):1];if(run){w.battle=[a==='duel'?.35:.55];if(a!=='duel'&&a!=='camp')w.gallop=[.5];if(a==='camp')w.night=[.35];if(Z&&Z.C.length>5)w.cavalry=[.8]}}}
   else{seenP='';w.calm=[s==='lose'||s==='moto'?.3:.6]}
   if(MO[0]>.01&&(run||s==='story'))w.moto=MO;return w}
 let last=0;function loop(n){const d=Math.min(.04,(n-last)/1000||0);if(G.run&&LQ<2){lag+=(Math.min(60,n-last||0)-lag)*.03;if(lag>27){LQ++;lag=14;size()}}last=n;if(!window.didgori.hold)step(d);draw();if(ac)bed(ambience());requestAnimationFrame(loop)}
-window.didgori={G,SV,next,lose,step,draw,play,home,STEPS,blow,get A(){return A},finish,award,medals,newCard,SND,LP,snd,ambience,get ac(){return ac},setLang,L,ACT,get Z(){return Z},get H(){return H},top,timeline,dayEv,dayN,regions,who,me,photo,RG,DL,PH,get TL(){return TL},get CG(){return CG},set CG(v){CG=v},chPage,setTB,begin,army,flush,get shot(){return shotF},mini,needDays};
+window.didgori={ST,CHS,chaps,goCh,chEnd,judge,get PK(){return PK},set PK(v){PK=v},get CB(){return CB},total,save,where,G,SV,next,lose,step,draw,play,home,STEPS,blow,get A(){return A},finish,award,medals,newCard,SND,LP,snd,ambience,get ac(){return ac},setLang,L,ACT,get Z(){return Z},get H(){return H},top,timeline,dayEv,dayN,regions,who,me,photo,RG,DL,PH,get TL(){return TL},get CG(){return CG},set CG(v){CG=v},chPage,setTB,begin,army,flush,get shot(){return shotF},mini,needDays};
 for(const t of['pointerdown','touchend','click','keydown'])addEventListener(t,()=>{if(!ac||ac.state==='suspended')wake()},{passive:true,capture:true});
-const start=s=>{setTimeout(getSnd,1500);setLang(lang);size();home();pic('cover');const rest=()=>{if(rest.d)return;rest.d=1;['sprites','sprites2','pano','grass','sprites3','fieldA'].forEach(pic);setTimeout(()=>['swords',...Object.keys(FX)].forEach(pic),1200);setTimeout(()=>needDays().catch(()=>{}),2500)};IM.cover.addEventListener('load',rest);setTimeout(rest,2500);document.fonts?.load('900 20px Krt','Ო0');if(s&&s.i>0&&STEPS[s.i]){Object.assign(G,s);STEPS[s.i]()}requestAnimationFrame(loop);arrive()};
+const start=s=>{setTimeout(getSnd,1500);setLang(lang);size();home();pic('cover');const rest=()=>{if(rest.d)return;rest.d=1;['sprites','sprites2','pano','grass','sprites3','fieldA','sprites4'].forEach(pic);setTimeout(()=>['swords',...Object.keys(FX)].forEach(pic),1200);setTimeout(()=>needDays().catch(()=>{}),2500)};IM.cover.addEventListener('load',rest);setTimeout(rest,2500);document.fonts?.load('900 20px Krt','Ო0');if(s&&s.i>0&&STEPS[s.i]){Object.assign(G,s);STEPS[s.i]()}requestAnimationFrame(loop);arrive()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>G.scene==='home'?{}:({i:G.i,lv:G.lv,score:G.score,quiz:G.quiz,bon:G.bon,hits:G.hits,pow:G.pow,help:G.help}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }

@@ -116,7 +116,7 @@ window.DAYS=[
 [1863,0,0,'ლონდონში მეტრო იხსნება','ვაგონებს ორთქლის მატარებელი ეწეოდა.','The underground opens in London','Steam engines pulled the trains.'],
 [1869,0,0,'სუეცის არხი იხსნება','გემებს აფრიკის შემოვლა აღარ სჭირდებათ.','The Suez Canal opens','Ships no longer have to go around Africa.'],
 [1876,0,0,'ბელი ტელეფონით ლაპარაკობს','პირველი სიტყვებით თავისი თანაშემწე იხმო.','Bell talks on the telephone','With his first words he called his helper.'],
-[1885,0,0,'გერმანიაში პირველ მოტოციკლს აკეთებენ','ჩარჩო ხის ჰქონდა. ენდურომდე ჯერ შორია!','The first motorcycle is built in Germany','Its frame was made of wood. Enduro was still far away!'],
+[1885,0,0,'გერმანიაში პირველ მოტოციკლს აკეთებენ','ჩარჩო ხის ჰქონდა. გოტლიბ დაიმლერმა და ვილჰელმ მაიბახმა ააწყვეს.','The first motorcycle is built in Germany','Its frame was made of wood. Gottlieb Daimler and Wilhelm Maybach built it.'],
 [1886,0,0,'ბენცი ავტომობილს აჩვენებს','მანქანას სამი ბორბალი ჰქონდა.','Benz shows his car','The car had three wheels.'],
 [1889,0,0,'პარიზში ეიფელის კოშკი იხსნება','თავიდან ბევრ პარიზელს არ მოსწონდა.','The Eiffel Tower opens in Paris','At first many people in Paris did not like it.'],
 [1896,0,0,'ოლიმპიური თამაშები ბრუნდება','ათენში, დაახლოებით 1 500 წლის მერე.','The Olympic Games come back','In Athens, after about 1,500 years.'],

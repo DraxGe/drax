@@ -21,7 +21,7 @@ if(!$in){
 }
 $p=db();
 $C=['v'=>'გახსნა','n'=>'ახალი ადამიანი','r'=>'დაბრუნდა','story'=>'ისტორია დაიწყო','fin'=>'ბოლომდე მივიდა','mini'=>'მინი თამაში','dd'=>'დღის გამოცანა','line'=>'უსასრულო ხაზი','who'=>'ტესტი','ph'=>'ფოტო','sh'=>'გაზიარება','ch'=>'გამოწვევით მოვიდა'];
-$F=['f_facebook'=>'Facebook','f_tiktok'=>'TikTok','f_instagram'=>'Instagram','f_youtube'=>'YouTube','f_telegram'=>'Telegram','f_school'=>'სკოლა','f_poster'=>'პოსტერი'];
+$F=['f_facebook'=>'Facebook','f_tiktok'=>'TikTok','f_instagram'=>'Instagram','f_youtube'=>'YouTube','f_telegram'=>'Telegram','f_school'=>'სკოლა','f_poster'=>'პოსტერი','f_linkedin'=>'LinkedIn','f_x'=>'X','f_pinterest'=>'Pinterest','f_viber'=>'Viber, WhatsApp'];
 $K=['თბილისი','ქართლი','კახეთი','იმერეთი','სამეგრელო','გურია','აჭარა','სვანეთი','რაჭა-ლეჩხუმი','აფხაზეთი','მესხეთი','ჯავახეთი','თუშეთი','ფშავ-ხევსურეთი','ხევ-მთიულეთი','ემიგრანტები','ფრანკები'];
 $D=[];$S=[];
 foreach($p->query('SELECT d,k,n FROM cnt ORDER BY d DESC') as $r){$D[$r[0]][$r[1]]=$r[2];$S[$r[1]]=($S[$r[1]]??0)+$r[2];}

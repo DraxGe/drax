@@ -4,7 +4,7 @@
 declare(strict_types=1);
 const REGIONS=17;                 // 0..16, the same order as KU in game.js
 const MAXP=300;                   // most points in one message
-const EVENTS=['v','n','r','cold','story','fin','mini','dd','line','sh','ph','who','ch','inst','f_tiktok','f_facebook','f_instagram','f_youtube','f_telegram','f_school','f_poster'];
+const EVENTS=['v','n','r','cold','story','fin','mini','dd','line','sh','ph','who','ch','inst','f_tiktok','f_facebook','f_instagram','f_youtube','f_telegram','f_school','f_poster','f_linkedin','f_x','f_pinterest','f_viber'];
 function folder(): string {
   $d=getenv('DIDGORI_DATA') ?: dirname(__DIR__).'/didgori-data';
   if(!is_dir($d)) mkdir($d,0700,true);
